@@ -1,0 +1,162 @@
+/*
+ * Copyright (c) 2026 Adevinta
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+package com.adevinta.spark.components.dotsindicator
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class DotsIndicatorGeometryTest {
+
+    private val pageCount = 5
+    private val dotSize = 8f
+    private val gap = 8f
+    private val activeColor = Color(0xFF4F4F4F)
+    private val inactiveColor = activeColor.copy(alpha = 0.32f)
+    private val halfwayColor = lerp(inactiveColor, activeColor, 0.5f)
+
+    private data class Dot(val left: Float, val width: Float, val color: Color)
+
+    private fun dots(position: Float, isRtl: Boolean = false): List<Dot> {
+        val result = mutableListOf<Dot>()
+        forEachDot(
+            pageCount = pageCount,
+            position = position,
+            dotSize = dotSize,
+            gap = gap,
+            activeColor = activeColor,
+            inactiveColor = inactiveColor,
+            isRtl = isRtl,
+        ) { index, left, width, color ->
+            assertEquals(result.size, index)
+            result += Dot(left = left, width = width, color = color)
+        }
+        return result
+    }
+
+    private fun assertColor(expected: Color, actual: Color) {
+        val tolerance = 1f / 255f
+        assertEquals(expected.red, actual.red, tolerance)
+        assertEquals(expected.green, actual.green, tolerance)
+        assertEquals(expected.blue, actual.blue, tolerance)
+        assertEquals(expected.alpha, actual.alpha, tolerance)
+    }
+
+    private fun assertLayout(dots: List<Dot>) {
+        val totalWidth = dotsIndicatorWidth(pageCount = pageCount, dotSize = dotSize, gap = gap)
+        assertEquals(0f, dots.first().left)
+        assertEquals(totalWidth, dots.last().left + dots.last().width)
+        dots.zipWithNext { previous, next ->
+            assertEquals(dotSize, next.left - (previous.left + previous.width))
+        }
+    }
+
+    @Test
+    fun positionZero_firstDotIsActive() {
+        val dots = dots(position = 0f)
+
+        assertEquals(pageCount, dots.size)
+        assertEquals(32f, dots[0].width)
+        assertColor(activeColor, dots[0].color)
+        dots.drop(1).forEach { dot ->
+            assertEquals(8f, dot.width)
+            assertColor(inactiveColor, dot.color)
+        }
+        assertLayout(dots)
+    }
+
+    @Test
+    fun positionHalf_firstTwoDotsShareTheActiveWidth() {
+        val dots = dots(position = 0.5f)
+
+        assertEquals(20f, dots[0].width)
+        assertEquals(20f, dots[1].width)
+        assertColor(halfwayColor, dots[0].color)
+        assertColor(halfwayColor, dots[1].color)
+        dots.drop(2).forEach { dot ->
+            assertEquals(8f, dot.width)
+            assertColor(inactiveColor, dot.color)
+        }
+        assertLayout(dots)
+    }
+
+    @Test
+    fun positionOne_secondDotIsActive() {
+        val dots = dots(position = 1f)
+
+        assertEquals(8f, dots[0].width)
+        assertEquals(32f, dots[1].width)
+        assertColor(activeColor, dots[1].color)
+        assertColor(inactiveColor, dots[0].color)
+        assertLayout(dots)
+    }
+
+    @Test
+    fun totalWidthIsConstant() {
+        val expected = (pageCount + 3) * dotSize + (pageCount - 1) * gap
+        assertEquals(expected, dotsIndicatorWidth(pageCount = pageCount, dotSize = dotSize, gap = gap))
+        listOf(0f, 0.5f, 1f).forEach { position ->
+            val dots = dots(position = position)
+            assertEquals(expected, dots.sumOf { it.width.toDouble() }.toFloat() + (pageCount - 1) * gap)
+        }
+    }
+
+    @Test
+    fun rtlPositionZero_activeDotSitsAtTheRightEdge() {
+        val totalWidth = dotsIndicatorWidth(pageCount = pageCount, dotSize = dotSize, gap = gap)
+        val dots = dots(position = 0f, isRtl = true)
+
+        assertEquals(32f, dots[0].width)
+        assertColor(activeColor, dots[0].color)
+        assertEquals(totalWidth, dots[0].left + dots[0].width)
+        assertEquals(0f, dots[4].left)
+        dots.zipWithNext { previous, next ->
+            assertTrue(next.left < previous.left)
+            assertEquals(gap, previous.left - (next.left + next.width))
+        }
+    }
+
+    @Test
+    fun positionOutOfRange_isClamped() {
+        assertEquals(dots(position = 0f), dots(position = -2f))
+        assertEquals(dots(position = 4f), dots(position = 10f))
+    }
+
+    @Test
+    fun noPage_drawsNothing() {
+        var calls = 0
+        forEachDot(
+            pageCount = 0,
+            position = 0f,
+            dotSize = dotSize,
+            gap = gap,
+            activeColor = activeColor,
+            inactiveColor = inactiveColor,
+            isRtl = false,
+        ) { _, _, _, _ -> calls++ }
+
+        assertEquals(0, calls)
+        assertEquals(0f, dotsIndicatorWidth(pageCount = 0, dotSize = dotSize, gap = gap))
+    }
+}

@@ -158,6 +158,8 @@
     <string name="spark_catalog_component_divider_description">Le composant Divider/Séparateur fournit une ligne fine et discrète qui sépare et distingue les sections de contenu afin de renforcer la hiérarchie visuelle.\\u2028Voici quelques utilisations courantes:\nSéparer les sections sur une page.\nSéparer les éléments d’une liste.\nCréer un contraste visuel entre les deux côtés d’une page.</string>
     <!--endregion-->
 
+    <string name="spark_catalog_component_dots_indicator_description">Indique la position actuelle dans une série de pages à l’aide d’une rangée de points.</string>
+
     <string name="spark_catalog_component_snackbar_description">Un composant snackbar/barre de notification est une brève notification non intrusive qui apparaît en bas d’un écran, fournissant un retour d’information ou des informations concises sur les actions de l’utilisateur.</string>
     <string name="spark_catalog_icons_item_long_click_a11y">Copier dans le presse-papier</string>
     <string name="spark_catalog_icons_item_click_a11y">Accéder aux détails</string>

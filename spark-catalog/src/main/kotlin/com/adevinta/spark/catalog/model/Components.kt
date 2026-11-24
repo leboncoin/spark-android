@@ -39,6 +39,7 @@ import com.adevinta.spark.catalog.configurator.samples.card.CardHighlightedConfi
 import com.adevinta.spark.catalog.configurator.samples.chips.ChipsConfigurator
 import com.adevinta.spark.catalog.configurator.samples.colorselector.ColorSelectorTestConfigurator
 import com.adevinta.spark.catalog.configurator.samples.divider.DividerConfigurator
+import com.adevinta.spark.catalog.configurator.samples.dotsindicator.DotsIndicatorConfigurator
 import com.adevinta.spark.catalog.configurator.samples.fileupload.FileUploadConfigurator
 import com.adevinta.spark.catalog.configurator.samples.gauge.GaugesConfigurator
 import com.adevinta.spark.catalog.configurator.samples.image.AvatarConfigurator
@@ -77,6 +78,7 @@ import com.adevinta.spark.catalog.examples.samples.chips.ChipsExamples
 import com.adevinta.spark.catalog.examples.samples.combobox.ComboBoxExample
 import com.adevinta.spark.catalog.examples.samples.dialog.DialogsExamples
 import com.adevinta.spark.catalog.examples.samples.divider.DividerExamples
+import com.adevinta.spark.catalog.examples.samples.dotsindicator.DotsIndicatorExamples
 import com.adevinta.spark.catalog.examples.samples.fileupload.FileUploadExamples
 import com.adevinta.spark.catalog.examples.samples.gauge.SegmentedGaugeExamples
 import com.adevinta.spark.catalog.examples.samples.icons.IconsExamples
@@ -253,6 +255,17 @@ private val Dividers = Component(
     sourceUrl = "$SparkSourceUrl/kotlin/com/adevinta/components/divider/Divider.kt",
     examples = DividerExamples,
     configurators = listOf(DividerConfigurator),
+)
+
+private val DotsIndicator = Component(
+    id = "dots-indicator",
+    name = "Dots indicator",
+    description = R.string.spark_catalog_component_dots_indicator_description,
+    guidelinesUrl = "#", // Placeholder
+    docsUrl = "$PackageSummaryUrl/com.adevinta.spark.components.dotsindicator/index.html",
+    sourceUrl = "$SparkSourceUrl/kotlin/com/adevinta/spark/components/dotsindicator/DotsIndicator.kt",
+    examples = DotsIndicatorExamples,
+    configurators = listOf(DotsIndicatorConfigurator),
 )
 
 private val Dropdowns = Component(
@@ -625,6 +638,7 @@ public val Components: ImmutableList<Component> by lazy(mode = LazyThreadSafetyM
         Chips,
         Dialogs,
         Dividers,
+        DotsIndicator,
         Dropdowns,
         Icons,
         IconButtons,

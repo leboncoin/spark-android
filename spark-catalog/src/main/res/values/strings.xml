@@ -162,6 +162,8 @@
         \nCreating a visual contrast between 2 sides of a page.</string>
     <!--endregion-->
 
+    <string name="spark_catalog_component_dots_indicator_description">Shows the current position in a series of pages with a row of dots.</string>
+
     <string name="spark_catalog_component_snackbar_description">A snackbar component is a brief, non-intrusive notification that appears at the bottom of a screen, delivering concise feedback or information about user actions.</string>
     <string name="spark_catalog_icons_item_long_click_a11y">Copy to clipboard</string>
     <string name="spark_catalog_icons_item_click_a11y">Navigate to details</string>
