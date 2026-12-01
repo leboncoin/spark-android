@@ -587,8 +587,9 @@ private fun SegmentedControlImpl(
                     modifier = Modifier
                         .offset { IntOffset(animX.value.roundToPx(), 0) }
                         .layout { measurable, _ ->
-                            val w = animWidth.value.roundToPx()
-                            val h = animHeight.value.roundToPx()
+                            // The bouncy spring undershoots its target, below zero when shrinking towards 0px.
+                            val w = animWidth.value.roundToPx().coerceAtLeast(0)
+                            val h = animHeight.value.roundToPx().coerceAtLeast(0)
                             val placeable = measurable.measure(Constraints.fixed(w, h))
                             layout(w, h) { placeable.placeRelative(0, 0) }
                         },
@@ -637,8 +638,9 @@ private fun SegmentedControlImpl(
                     modifier = Modifier
                         .offset { IntOffset(animX.value.roundToPx(), animY.value.roundToPx()) }
                         .layout { measurable, _ ->
-                            val w = animWidth.value.roundToPx()
-                            val h = animHeight.value.roundToPx()
+                            // The bouncy spring undershoots its target, below zero when shrinking towards 0px.
+                            val w = animWidth.value.roundToPx().coerceAtLeast(0)
+                            val h = animHeight.value.roundToPx().coerceAtLeast(0)
                             val placeable = measurable.measure(Constraints.fixed(w, h))
                             layout(w, h) { placeable.placeRelative(0, 0) }
                         },
