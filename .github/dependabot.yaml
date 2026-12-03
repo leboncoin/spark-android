@@ -11,6 +11,10 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    # Google Maven artifacts (e.g. com.android.tools.lint) have no release date for Dependabot, so the default 3-day cooldown filters out every version.
+    # https://github.com/dependabot/dependabot-core/issues/16043
+    cooldown:
+      default-days: 0
     registries: "*"
     labels: [ ]
     groups:
