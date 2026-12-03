@@ -43,9 +43,8 @@ import com.adevinta.spark.catalog.ui.ButtonGroup
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SampleSourceUrl
 import com.adevinta.spark.components.dotsindicator.DotsIndicator
+import com.adevinta.spark.components.dotsindicator.DotsIndicatorDefaults
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorIntent
-import com.adevinta.spark.components.dotsindicator.DotsIndicatorLoop
-import com.adevinta.spark.components.dotsindicator.DotsIndicatorSize
 import com.adevinta.spark.components.slider.Slider
 import com.adevinta.spark.components.slider.SliderIntent
 import com.adevinta.spark.components.spacer.VerticalSpacer
@@ -77,12 +76,12 @@ internal val DotsIndicatorConfigurator: Configurator = Configurator(
 private fun ColumnScope.DotsIndicatorSample() {
     var pageCount by rememberSaveable { mutableIntStateOf(5) }
     var selectedPage by rememberSaveable { mutableIntStateOf(0) }
-    var intent by rememberSaveable { mutableStateOf(DotsIndicatorIntent.Support) }
-    var size by rememberSaveable { mutableStateOf(DotsIndicatorSize.Medium) }
+    var intent by rememberSaveable { mutableStateOf(DotsIndicatorDefaults.Intent) }
+    var size by rememberSaveable { mutableStateOf(DotsIndicatorDefaults.Size) }
     var enabled by rememberSaveable { mutableStateOf(true) }
     var automatic by rememberSaveable { mutableStateOf(false) }
     var intervalSeconds by rememberSaveable { mutableIntStateOf(3) }
-    var loop by rememberSaveable { mutableStateOf(DotsIndicatorLoop.Stop) }
+    var loop by rememberSaveable { mutableStateOf(DotsIndicatorDefaults.Loop) }
     var paused by rememberSaveable { mutableStateOf(false) }
 
     val background = if (intent == DotsIndicatorIntent.Surface) SparkTheme.colors.support else Color.Transparent

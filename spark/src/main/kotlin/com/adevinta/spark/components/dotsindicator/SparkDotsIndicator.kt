@@ -21,11 +21,9 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
@@ -37,37 +35,33 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.adevinta.spark.InternalSparkApi
-import com.adevinta.spark.tokens.dim2
 import com.adevinta.spark.tools.modifiers.sparkUsageOverlay
 
 /**
- * Shared implementation of the [DotsIndicator] variants. It animates the position, resolves the
- * colours, hides the indicator from screen readers, and delegates the drawing to
- * [DotsIndicatorCanvas].
+ * Shared implementation of the [DotsIndicator] variants. It resolves the colours, hides the
+ * indicator from screen readers, and delegates the drawing to [DotsIndicatorCanvas].
+ *
+ * @param position the integer part is the selected page and the fraction is the progress toward
+ * the next page. Only the draw phase reads it, so a new value redraws the dots without a
+ * recomposition.
  */
 @InternalSparkApi
 @Composable
 internal fun SparkDotsIndicator(
     pageCount: Int,
-    selectedPage: Int,
+    position: () -> Float,
     modifier: Modifier = Modifier,
-    intent: DotsIndicatorIntent = DotsIndicatorIntent.Support,
-    size: DotsIndicatorSize = DotsIndicatorSize.Medium,
+    intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
+    size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
     enabled: Boolean = true,
 ) {
-    val targetPage = selectedPage.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
-    val position by animateFloatAsState(
-        targetValue = targetPage.toFloat(),
-        animationSpec = DotsIndicatorDefaults.PositionAnimationSpec,
-        label = "DotsIndicatorPosition",
-    )
     val activeColor = intent.color()
     DotsIndicatorCanvas(
         pageCount = pageCount,
-        position = { position },
+        position = position,
         size = size,
         activeColor = activeColor,
-        inactiveColor = activeColor.dim2,
+        inactiveColor = DotsIndicatorTokens.inactiveColor(activeColor),
         modifier = modifier
             .sparkUsageOverlay()
             // The indicator is purely visual. The pages that it indicates carry the spoken position.
@@ -101,7 +95,7 @@ internal fun DotsIndicatorCanvas(
     modifier: Modifier = Modifier,
 ) {
     val dotSize = size.dotSize
-    val gap = DotsIndicatorDefaults.gap(size)
+    val gap = size.gap
     val width = dotsIndicatorWidth(pageCount = pageCount, dotSize = dotSize.value, gap = gap.value).dp
     Canvas(modifier = modifier.size(width = width, height = dotSize)) {
         val dotSizePx = dotSize.toPx()

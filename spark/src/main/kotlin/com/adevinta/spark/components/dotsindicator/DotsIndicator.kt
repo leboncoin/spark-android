@@ -21,6 +21,7 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -56,6 +57,9 @@ public object DotsIndicator {
      * The indicator is display-only. It does not react to taps. The consumer changes the page
      * through its own controls, such as a pager, and passes the new page as [selectedPage].
      *
+     * To follow a pager while the user swipes, use the overload of [Default] that takes a
+     * `position` lambda instead of [selectedPage].
+     *
      * In a right-to-left layout, the first dot sits on the right side.
      *
      * The indicator is purely visual, so screen readers skip it. The pages that it indicates must
@@ -63,8 +67,9 @@ public object DotsIndicator {
      *
      * @param pageCount the number of pages, which is the number of dots. The indicator draws nothing
      * when it is 0 or less.
-     * @param selectedPage the index of the selected page, from 0. The indicator clamps it into
-     * `0 until pageCount`.
+     * @param selectedPage the index of the selected page, from 0. The indicator maps it into
+     * `0 until pageCount` with a floor modulo, so page 7 of 5 selects dot 2 and page -1 selects the
+     * last dot.
      * @param modifier the [Modifier] to be applied to the indicator.
      * @param intent the [DotsIndicatorIntent] that sets the colour of the dots. Use
      * [DotsIndicatorIntent.Surface] on dark or coloured backgrounds, such as images.
@@ -78,13 +83,84 @@ public object DotsIndicator {
         pageCount: Int,
         selectedPage: Int,
         modifier: Modifier = Modifier,
-        intent: DotsIndicatorIntent = DotsIndicatorIntent.Support,
-        size: DotsIndicatorSize = DotsIndicatorSize.Medium,
+        intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
+        size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
+        enabled: Boolean = true,
+    ) {
+        // Int.mod(0) throws, so a page count of 0 or less uses page 0. The indicator draws no dot.
+        val targetPage = if (pageCount > 0) selectedPage.mod(pageCount) else 0
+        val animatedPosition by animateFloatAsState(
+            targetValue = targetPage.toFloat(),
+            animationSpec = DotsIndicatorDefaults.PositionAnimationSpec,
+            label = "DotsIndicatorPosition",
+        )
+        Default(
+            pageCount = pageCount,
+            position = { animatedPosition },
+            modifier = modifier,
+            intent = intent,
+            size = size,
+            enabled = enabled,
+        )
+    }
+
+    /**
+     * DotsIndicator that draws the [position] that you pass, without an animation. Use it to follow
+     * a pager while the user swipes. The active dot widens and narrows with the drag, so the
+     * indicator moves with the pages and not after them.
+     *
+     * To select a page by its index and animate the change, use the overload of [Default] that takes
+     * a `selectedPage` index instead of [position].
+     *
+     * Pass the page index plus the fraction of the swipe toward the next page:
+     *
+     * ```kotlin
+     * DotsIndicator.Default(
+     *     pageCount = pageCount,
+     *     position = { pagerState.currentPage.mod(pageCount) + pagerState.currentPageOffsetFraction },
+     * )
+     * ```
+     *
+     * Apply the `mod` to the page index before you add the fraction. Do not use `%`, which returns
+     * a negative index for a negative page. A looping pager can have a page index near
+     * [Int.MAX_VALUE], and a [Float] of that size loses the fraction.
+     *
+     * The indicator maps [position] into `0 until pageCount` with a floor modulo. The distance
+     * between two dots is circular, so a swipe from the last page grows dot 0. A position that is
+     * not finite counts as 0.
+     *
+     * The indicator reads [position] in the draw phase only. A new value redraws the dots without a
+     * recomposition or a new layout, so read the pager state inside the lambda.
+     *
+     * In a right-to-left layout, the first dot sits on the right side.
+     *
+     * The indicator is display-only and hidden from screen readers. The pages that it indicates
+     * must carry the spoken position, such as "Photo 3 of 5" in the state description of each page.
+     *
+     * @param pageCount the number of pages, which is the number of dots. The indicator draws nothing
+     * when it is 0 or less.
+     * @param position returns the page index plus the fraction toward the next page. The fraction is
+     * in `-0.5..0.5`, as [androidx.compose.foundation.pager.PagerState.currentPageOffsetFraction].
+     * @param modifier the [Modifier] to be applied to the indicator.
+     * @param intent the [DotsIndicatorIntent] that sets the colour of the dots. Use
+     * [DotsIndicatorIntent.Surface] on dark or coloured backgrounds, such as images.
+     * @param size the [DotsIndicatorSize] that sets the size of every dot and the gap between two
+     * dots.
+     * @param enabled whether the indicator is enabled. A disabled indicator draws with the disabled
+     * emphasis.
+     */
+    @Composable
+    public fun Default(
+        pageCount: Int,
+        position: () -> Float,
+        modifier: Modifier = Modifier,
+        intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
+        size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
         enabled: Boolean = true,
     ) {
         SparkDotsIndicator(
             pageCount = pageCount,
-            selectedPage = selectedPage,
+            position = position,
             modifier = modifier,
             intent = intent,
             size = size,
@@ -101,9 +177,15 @@ public object DotsIndicator {
      * full interval on the new page. The timer runs only while the lifecycle is resumed, [enabled]
      * is true, and [paused] is false.
      *
+     * By default, the dots animate to [selectedPage]. When you pass [position], the dots draw it
+     * without an animation, as the overload of [Default] that takes a `position` lambda, and
+     * [selectedPage] drives only the timer.
+     *
      * With a pager, follow these rules:
      * - Pass `pagerState.settledPage` as [selectedPage], not `currentPage`. The timer then restarts
      * only when a scroll ends.
+     * - Pass `{ pagerState.currentPage.mod(pageCount) + pagerState.currentPageOffsetFraction }` as
+     * [position], so that the dots follow the swipe.
      * - Set [paused] while the user drags or presses the pager. Collect
      * `pagerState.interactionSource.collectIsDraggedAsState()` and `collectIsPressedAsState()`. Do
      * not use `isScrollInProgress`, because the automatic scroll also sets it.
@@ -119,13 +201,17 @@ public object DotsIndicator {
      *
      * @param pageCount the number of pages, which is the number of dots. The indicator draws nothing
      * when it is 0 or less.
-     * @param selectedPage the index of the selected page, from 0. The indicator clamps it into
-     * `0 until pageCount`.
+     * @param selectedPage the index of the selected page, from 0. The timer clamps it into
+     * `0 until pageCount` to choose the next page. When [position] is null, the dots map it into
+     * `0 until pageCount` with a floor modulo.
      * @param interval the time that each page stays selected before the indicator calls
      * [onPageChange]. It must be positive, or the function throws an [IllegalArgumentException].
      * @param onPageChange called with the next page when the interval ends. The caller must move to
      * this page and pass it back as [selectedPage].
      * @param modifier the [Modifier] to be applied to the indicator.
+     * @param position returns the page index plus the fraction toward the next page, as the
+     * `position` of [Default]. When it is not null, the dots draw it, and the indicator reads it in
+     * the draw phase only. When it is null, the default, the dots animate to [selectedPage].
      * @param paused whether the timer is paused. Set it from the visible pause control and from the
      * drag and press state of the pager.
      * @param loop the [DotsIndicatorLoop] that sets the page after the last page. The default,
@@ -144,10 +230,11 @@ public object DotsIndicator {
         interval: Duration,
         onPageChange: (Int) -> Unit,
         modifier: Modifier = Modifier,
+        position: (() -> Float)? = null,
         paused: Boolean = false,
-        loop: DotsIndicatorLoop = DotsIndicatorLoop.Stop,
-        intent: DotsIndicatorIntent = DotsIndicatorIntent.Support,
-        size: DotsIndicatorSize = DotsIndicatorSize.Medium,
+        loop: DotsIndicatorLoop = DotsIndicatorDefaults.Loop,
+        intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
+        size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
         enabled: Boolean = true,
     ) {
         AutoDotsIndicator(
@@ -157,6 +244,7 @@ public object DotsIndicator {
             onPageChange = onPageChange,
             touchExplorationEnabled = rememberTouchExplorationEnabled(),
             modifier = modifier,
+            position = position,
             paused = paused,
             loop = loop,
             intent = intent,
@@ -175,6 +263,19 @@ internal fun DotsIndicatorSizesPreview() {
     PreviewTheme {
         DotsIndicatorSize.entries.forEach { size ->
             DotsIndicator.Default(pageCount = 5, selectedPage = 1, size = size)
+        }
+    }
+}
+
+@Preview(
+    group = "DotsIndicator",
+    name = "DotsIndicator position halfway",
+)
+@Composable
+internal fun DotsIndicatorPositionPreview() {
+    PreviewTheme {
+        DotsIndicatorSize.entries.forEach { size ->
+            DotsIndicator.Default(pageCount = 5, position = { 0.5f }, size = size)
         }
     }
 }

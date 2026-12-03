@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.util.lerp
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorTokens.ActiveDotWidthRatio
 import kotlin.math.abs
+import kotlin.math.min
 
 /**
  * Returns the total width of the indicator for [pageCount] dots.
@@ -45,10 +46,18 @@ internal fun dotsIndicatorWidth(pageCount: Int, dotSize: Float, gap: Float): Flo
  * Returns how close dot [index] is to the active state, from 0 (inactive) to 1 (active).
  *
  * The integer part of [position] is the page and the fraction is the progress toward the next
- * page.
+ * page. The distance between [position] and [index] is circular in [pageCount], so the last dot
+ * moves toward dot 0. For example, with 5 pages, position 4.7 and position -0.3 both give dot 0 a
+ * progress of 0.7 and dot 4 a progress of 0.3.
+ *
+ * Returns 1 when [pageCount] is 1 or less, so a fractional position does not shrink the only dot.
  */
-internal fun dotsIndicatorDotProgress(position: Float, index: Int): Float =
-    (1f - abs(position - index)).coerceIn(0f, 1f)
+internal fun dotsIndicatorDotProgress(position: Float, index: Int, pageCount: Int): Float {
+    if (pageCount <= 1) return 1f
+    val count = pageCount.toFloat()
+    val distance = abs(position - index).mod(count)
+    return (1f - min(distance, count - distance)).coerceIn(0f, 1f)
+}
 
 /**
  * Returns the width of one dot for its [progress] toward the active state.
@@ -63,8 +72,9 @@ internal fun dotsIndicatorDotWidth(dotSize: Float, progress: Float): Float =
  * frame, so it is inline and allocates no object per dot.
  *
  * Every dot is [dotSize] high and has a corner radius of half [dotSize]. Only the width and the
- * colour change with [position]. The function clamps [position] into `0..pageCount - 1`. It calls
- * [block] for no dot when [pageCount] is 0 or less.
+ * colour change with [position]. The function maps [position] into `0 until pageCount` with a
+ * floor modulo, so `pageCount - 0.5` and `-0.5` draw the same image. It treats a position that is
+ * not finite as 0. It calls [block] for no dot when [pageCount] is 0 or less.
  *
  * When [isRtl] is true, the x axis is mirrored, so dot 0 sits at the right edge.
  *
@@ -89,11 +99,16 @@ internal inline fun forEachDot(
     block: (index: Int, left: Float, width: Float, color: Color) -> Unit,
 ) {
     if (pageCount <= 0) return
-    val clampedPosition = position.coerceIn(0f, (pageCount - 1).toFloat())
+    // NaN.mod(n) is NaN, so check isFinite before the modulo.
+    val wrappedPosition = if (position.isFinite()) position.mod(pageCount.toFloat()) else 0f
     val totalWidth = dotsIndicatorWidth(pageCount = pageCount, dotSize = dotSize, gap = gap)
     var ltrLeft = 0f
     for (index in 0 until pageCount) {
-        val progress = dotsIndicatorDotProgress(position = clampedPosition, index = index)
+        val progress = dotsIndicatorDotProgress(
+            position = wrappedPosition,
+            index = index,
+            pageCount = pageCount,
+        )
         val width = dotsIndicatorDotWidth(dotSize = dotSize, progress = progress)
         val left = if (isRtl) totalWidth - ltrLeft - width else ltrLeft
         block(index, left, width, lerp(inactiveColor, activeColor, progress))

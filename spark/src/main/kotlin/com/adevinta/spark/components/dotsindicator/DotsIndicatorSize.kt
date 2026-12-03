@@ -22,14 +22,18 @@
 package com.adevinta.spark.components.dotsindicator
 
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.adevinta.spark.ExperimentalSparkApi
 
 /**
- * Size of the dots indicator. [dotSize] is the height of every dot and the width of an inactive dot.
+ * Size of the dots indicator. It sets the size of every dot and the gap between two dots.
+ *
+ * @property dotSize the height of every dot and the width of an inactive dot.
+ * @property gap the space between two dots.
  */
 @ExperimentalSparkApi
-public enum class DotsIndicatorSize(public val dotSize: Dp) {
-    Small(DotsIndicatorTokens.SmallDotSize),
-    Medium(DotsIndicatorTokens.MediumDotSize),
-    Large(DotsIndicatorTokens.LargeDotSize),
+public enum class DotsIndicatorSize(public val dotSize: Dp, public val gap: Dp) {
+    Small(4.dp, 4.dp),
+    Medium(8.dp, 8.dp),
+    Large(16.dp, 16.dp),
 }
