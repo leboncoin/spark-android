@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -462,5 +463,61 @@ class SegmentedControlTest {
         }
 
         composeTestRule.onNodeWithTag("segmented-control").assertWidthIsEqualTo(0.dp)
+    }
+
+    @Test
+    fun horizontal_indicator_survives_width_shrinking_to_zero() {
+        var width by mutableStateOf(300.dp)
+        composeTestRule.setContent {
+            PreviewTheme {
+                Box(modifier = Modifier.width(width)) {
+                    SegmentedControl.Horizontal(
+                        selectedIndex = 0,
+                        modifier = Modifier.testTag("segmented-control"),
+                    ) {
+                        singleLine(text = "Option 1", selected = true, onClick = {})
+                        singleLine(text = "Option 2", selected = false, onClick = {})
+                    }
+                }
+            }
+        }
+
+        shrinkToZeroFrameByFrame { width = 0.dp }
+
+        composeTestRule.onNodeWithTag("segmented-control").assertWidthIsEqualTo(0.dp)
+    }
+
+    @Test
+    fun vertical_indicator_survives_width_shrinking_to_zero() {
+        var width by mutableStateOf(300.dp)
+        composeTestRule.setContent {
+            PreviewTheme {
+                Box(modifier = Modifier.width(width)) {
+                    SegmentedControl.Vertical(
+                        selectedIndex = 0,
+                        modifier = Modifier.testTag("segmented-control"),
+                    ) {
+                        listOf("1", "2", "3", "4", "5").forEachIndexed { index, label ->
+                            singleLine(text = label, selected = index == 0, onClick = {})
+                        }
+                    }
+                }
+            }
+        }
+
+        shrinkToZeroFrameByFrame { width = 0.dp }
+
+        composeTestRule.onNodeWithTag("segmented-control").assertWidthIsEqualTo(0.dp)
+    }
+
+    // The indicator size follows a bouncy spring, which undershoots its target: when the target is 0, every frame of
+    // the animation must be measured to catch the ones where the animated size goes below zero.
+    private fun shrinkToZeroFrameByFrame(shrink: () -> Unit) {
+        composeTestRule.waitForIdle()
+        composeTestRule.mainClock.autoAdvance = false
+        shrink()
+        repeat(120) { composeTestRule.mainClock.advanceTimeByFrame() }
+        composeTestRule.mainClock.autoAdvance = true
+        composeTestRule.waitForIdle()
     }
 }
