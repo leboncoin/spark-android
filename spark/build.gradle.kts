@@ -91,6 +91,7 @@ dependencies {
     testImplementation(libs.androidx.test.runner)
     testImplementation(libs.testParameterInjector)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.lifecycle.runtime.testing)
     testImplementation(libs.androidx.compose.ui.testJUnit)
     testImplementation(libs.androidx.compose.ui.testManifest)
 
