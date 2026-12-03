@@ -245,13 +245,17 @@ private fun <S : SelectionCardScope> SelectionCardContainer(
         shape = shape,
         border = style.border(selected = selected, error = error != null),
     ) {
+        // The card does not use the value that the toggle slot returns. The return type exists so that
+        // consumers must end the slot with a call on the scope, which forces them to use our API.
+        // The slot is a function-type parameter, so we cannot mark it with @IgnorableReturnValue.
+        // We discard the value with `val _` to satisfy the unused return value checker.
         when (layout) {
             SelectionCardLayout.Horizontal -> Row(
                 modifier = Modifier.padding(style.contentPadding),
                 horizontalArrangement = Arrangement.spacedBy(style.horizontalStartSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                scope.toggle()
+                val _ = scope.toggle()
                 Column(
                     modifier = Modifier.weight(1f),
                     content = content,
@@ -263,7 +267,7 @@ private fun <S : SelectionCardScope> SelectionCardContainer(
                 verticalArrangement = Arrangement.spacedBy(style.verticalTopSpacing),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                scope.toggle()
+                val _ = scope.toggle()
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     content = content,
