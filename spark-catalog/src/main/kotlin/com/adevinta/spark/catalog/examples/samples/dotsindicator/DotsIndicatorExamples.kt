@@ -73,11 +73,17 @@ private const val DotsIndicatorExampleSourceUrl = "$SampleSourceUrl/DotsIndicato
 private const val PageCount = 5
 private const val JumpPageCount = 7
 private const val JumpStep = 3
+private const val WindowedPageCount = 20
 
-// A looping pager pretends to have Int.MAX_VALUE pages. It starts on a multiple of PageCount near
-// the middle, so the first visible page is page 0 and the user can swipe far in both directions.
+// A looping pager pretends to have Int.MAX_VALUE pages. It starts on a multiple of the real page
+// count near the middle, so the first visible page is page 0 and the user can swipe far in both
+// directions.
 private const val LoopingVirtualPageCount = Int.MAX_VALUE
-private val LoopingInitialPage = LoopingVirtualPageCount / 2 - (LoopingVirtualPageCount / 2).mod(PageCount)
+private val LoopingInitialPage = loopingInitialPage(PageCount)
+private val WindowedInitialPage = loopingInitialPage(WindowedPageCount)
+
+private fun loopingInitialPage(realPageCount: Int): Int =
+    LoopingVirtualPageCount / 2 - (LoopingVirtualPageCount / 2).mod(realPageCount)
 
 internal val DotsIndicatorExamples: ImmutableList<Example> = persistentListOf(
     Example(
@@ -127,6 +133,14 @@ internal val DotsIndicatorExamples: ImmutableList<Example> = persistentListOf(
         sourceUrl = DotsIndicatorExampleSourceUrl,
     ) {
         DotsIndicatorJumpExample()
+    },
+    Example(
+        id = "windowed",
+        name = "Large page count",
+        description = DotsIndicatorExampleDescription,
+        sourceUrl = DotsIndicatorExampleSourceUrl,
+    ) {
+        DotsIndicatorWindowedExample()
     },
 )
 
@@ -285,6 +299,59 @@ private fun ColumnScope.DotsIndicatorJumpExample() {
                     )
                 }
             },
+            text = "Forward $JumpStep pages",
+        )
+    }
+}
+
+@Composable
+private fun ColumnScope.DotsIndicatorWindowedExample() {
+    val pagerState = rememberPagerState(
+        initialPage = WindowedInitialPage,
+        pageCount = { LoopingVirtualPageCount },
+    )
+    val scope = rememberCoroutineScope()
+    // The position counts pages from WindowedInitialPage, so it stays small enough for a Float to
+    // keep the fraction. It does not wrap, so a jump from page 19 to page 2 moves forward through
+    // the wrap. The indicator maps the position into 0 until WindowedPageCount itself.
+    val position = remember { Animatable((pagerState.currentPage - WindowedInitialPage).toFloat()) }
+    val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+    LaunchedEffect(pagerState, isDragged) {
+        if (isDragged) {
+            // While the user drags, the dots follow the finger.
+            snapshotFlow {
+                (pagerState.currentPage - WindowedInitialPage) + pagerState.currentPageOffsetFraction
+            }.collect { position.snapTo(it) }
+        } else {
+            // During animateScrollToPage the pager can skip pages, so the raw position can jump.
+            // Animate to the target page instead, with the duration and easing of the selectedPage
+            // overload of DotsIndicator.Default.
+            snapshotFlow { pagerState.targetPage }
+                .collectLatest { target ->
+                    position.animateTo(
+                        targetValue = (target - WindowedInitialPage).toFloat(),
+                        animationSpec = DotsIndicatorDefaults.PositionAnimationSpec,
+                    )
+                }
+        }
+    }
+    ExamplePager(pagerState = pagerState, realPageCount = WindowedPageCount)
+    VerticalSpacer(16.dp)
+    // With more pages than maxVisibleDots, the indicator draws a window of maxVisibleDots dots.
+    // The outer dots shrink to half size when more pages are hidden on their side.
+    DotsIndicator.Default(
+        pageCount = WindowedPageCount,
+        position = { position.value },
+        modifier = Modifier.align(Alignment.CenterHorizontally),
+    )
+    VerticalSpacer(16.dp)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button.Tertiary(
+            onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.targetPage - JumpStep) } },
+            text = "Back $JumpStep pages",
+        )
+        Button.Tertiary(
+            onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.targetPage + JumpStep) } },
             text = "Forward $JumpStep pages",
         )
     }

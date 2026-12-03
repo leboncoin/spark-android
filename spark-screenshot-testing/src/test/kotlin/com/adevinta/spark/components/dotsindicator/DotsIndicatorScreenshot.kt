@@ -90,6 +90,25 @@ internal class DotsIndicatorScreenshot {
     }
 
     @Test
+    fun dotsIndicatorWindowStart() = windowSnapshot(selectedPage = 0)
+
+    @Test
+    fun dotsIndicatorWindowMiddle() = windowSnapshot(selectedPage = 10)
+
+    @Test
+    fun dotsIndicatorWindowEnd() = windowSnapshot(selectedPage = 19)
+
+    private fun windowSnapshot(selectedPage: Int) {
+        paparazzi.sparkSnapshotNightMode {
+            Column(verticalArrangement = spacedBy(8.dp)) {
+                DotsIndicatorSize.entries.forEach { size ->
+                    DotsIndicator.Default(pageCount = 20, selectedPage = selectedPage, size = size)
+                }
+            }
+        }
+    }
+
+    @Test
     fun dotsIndicatorRtl() {
         paparazzi.sparkSnapshotNightMode {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

@@ -1,13 +1,13 @@
 # Package com.adevinta.spark.components.dotsindicator
 
-`DotsIndicator` shows which page of a short sequence is visible, such as the slides of a carousel. One dot stands for one page. The dot of the selected page is wider and has the full colour.
+`DotsIndicator` shows which page of a sequence is visible, such as the slides of a carousel. One dot stands for one page, up to `maxVisibleDots` pages. The dot of the selected page is wider and has the full colour.
 
 ## When to Use
 
-- Carousels, onboarding flows and image galleries with three to seven pages
+- Carousels, onboarding flows and image galleries with three or more pages
 - Any paged content where the user needs to know the current position
 
-With more than seven pages the dots become hard to tell apart. Use a numeric label such as "3 / 12" instead.
+With more pages than `maxVisibleDots`, the indicator shows a window of dots. See [Large page counts](#large-page-counts). When the user needs the exact position in a long sequence, add a numeric label such as "3 / 12".
 
 ## Usage
 
@@ -20,7 +20,7 @@ DotsIndicator.Default(
 
 `Default` has two overloads. One takes a page (`selectedPage`) that your code selects, and animates the change. The other takes a position (`position`) and follows a swipe. See [Follow a pager](#follow-a-pager).
 
-`pageCount` is the number of dots. `selectedPage` starts at 0. The indicator maps it into `0 until pageCount` with a floor modulo, so page 7 of 5 selects dot 2 and page -1 selects the last dot. The indicator draws nothing when `pageCount` is 0 or less.
+`pageCount` is the number of pages. `selectedPage` starts at 0. The indicator maps it into `0 until pageCount` with a floor modulo, so page 7 of 5 selects dot 2 and page -1 selects the last dot. The indicator draws nothing when `pageCount` is 0 or less.
 
 The indicator is display-only. It does not react to taps. Your own controls, such as a pager or buttons, change the page. Pass the new page as `selectedPage`. The dots then animate to the new position over 250 ms. A new page during a running animation retargets the animation to that page.
 
@@ -42,6 +42,32 @@ Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
 > [!NOTE]
 > `DotsIndicator` is marked with `@ExperimentalSparkApi`. Opt in to use it.
+
+## Large page counts
+
+The indicator draws at most `maxVisibleDots` dots. The default is 5. When `pageCount` is at most `maxVisibleDots`, every dot shows at full size. Otherwise the dots slide inside a window that follows the position:
+
+- At the start, the window shows the first dots.
+- In the middle, the active dot stays in the centre slot and the window slides with it.
+- At the end, the window shows the last dots.
+
+The outer dot on a side that hides more pages is drawn at half size (`DotsIndicatorTokens.EdgeDotScale`, 0.5). That is 8dp, 4dp and 2dp for `Large`, `Medium` and `Small`. A dot that enters or leaves the window grows or shrinks as it moves, so the slide has no jump. The first and the last page never shrink.
+
+On a looping pager, a change between the last page and the first page does not slide the window across the row. The old window fades out and the new window fades in, in the same slots.
+
+`maxVisibleDots` must be odd and at least 3. The active dot then has a centre slot. Any other value throws an `IllegalArgumentException`. Both overloads of `Default` and `Auto` take it. `Auto` passes it on and does not change its timer.
+
+The width stays constant and is that of `min(pageCount, maxVisibleDots)` dots. See [Sizes](#sizes). The indicator stays hidden from screen readers.
+
+```kotlin
+DotsIndicator.Default(
+    pageCount = 20,
+    selectedPage = 10,
+    maxVisibleDots = 7,
+)
+```
+
+![Windowed](../../images/com.adevinta.spark.components.dotsindicator_DotsIndicatorDocumentationScreenshots_windowed.png)
 
 ## Follow a pager
 
@@ -68,7 +94,7 @@ Column(horizontalAlignment = Alignment.CenterHorizontally) {
 - **The `position` overload does not animate.** It draws the position that you pass. It maps the position into `0 until pageCount` with the same floor modulo as `selectedPage`, and a position that is not finite counts as 0.
 
 > [!NOTE]
-> The swipe-linked motion is not in the Figma specification and is pending a design check. The same check covers the wrap sweep of the `selectedPage` overload. When `selectedPage` goes from the last page to page `pageCount`, the active dot sweeps back across the row to dot 0.
+> The swipe-linked motion is not in the Figma specification and is pending a design check. The same check covers the wrap sweep of the `selectedPage` overload. When `selectedPage` goes from the last page to page `pageCount` and `pageCount` is at most `maxVisibleDots`, the active dot sweeps back across the row to dot 0. A windowed indicator fades instead. See [Large page counts](#large-page-counts).
 
 ### Programmatic jumps
 
@@ -176,15 +202,15 @@ Unselected dots are circles. The selected dot is fully rounded and four times as
 
 `Medium` is the default. It comes from `DotsIndicatorDefaults.Size`. Each size has a `dotSize` and a `gap`.
 
-The total width is `(pageCount + 3) * dot + (pageCount - 1) * gap`. It stays the same while the dots animate.
+The total width is `(n + 3) * dot + (n - 1) * gap`, where `n` is `min(pageCount, maxVisibleDots)`. It stays the same while the dots animate.
 
-| Size | 3 pages | 5 pages | 7 pages |
+| Size | 3 dots | 5 dots | 7 dots |
 |------|---------|---------|---------|
 | `Small` | 32dp | 48dp | 64dp |
 | `Medium` | 64dp | 96dp | 128dp |
 | `Large` | 128dp | 192dp | 256dp |
 
-The indicator does not limit its own width, so make sure that the available width fits it. Windowed dots for long sequences will come in a later version.
+The indicator does not limit its own width, so make sure that the available width fits it. A long sequence does not widen it, because `maxVisibleDots` limits the dots.
 
 ```kotlin
 DotsIndicator.Default(
@@ -256,7 +282,8 @@ The timer also stops while touch exploration is on, such as when TalkBack runs. 
 
 ## Design Guidelines
 
-- Use three to seven pages. Below three, the indicator adds little. Above seven, the dots crowd the screen.
+- Use at least three pages. Below three, the indicator adds little.
+- Keep the default `maxVisibleDots` of 5 for most screens. A larger odd value widens the indicator.
 - Place the indicator centred below the content.
 - Choose `Small` for dense layouts and `Medium` for most screens. Choose `Large` where the indicator needs more presence.
 - Use `Surface` where the `Support` colour has low contrast against the background.

@@ -68,6 +68,19 @@ public object DotsIndicatorTokens {
     public const val PositionAnimationDurationMillis: Int = 250
 
     /**
+     * The scale of the dot in an outer slot of the window when pages are hidden beyond it, as a
+     * multiple of [DotsIndicatorSize.dotSize]. It follows LBCSPARK-369 and `computeDotState` of
+     * Spark Web.
+     */
+    public const val EdgeDotScale: Float = 0.5f
+
+    /**
+     * The default number of dots that the indicator shows at once. Beyond this page count, the
+     * dots slide inside a window. It follows LBCSPARK-369 and `computeDotState` of Spark Web.
+     */
+    public const val DefaultMaxVisibleDots: Int = 5
+
+    /**
      * The alpha that a disabled indicator applies to all its dots. It is the disabled emphasis of
      * the current theme, [com.adevinta.spark.tokens.SparkColors.dim3].
      */

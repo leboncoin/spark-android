@@ -21,11 +21,12 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,7 +43,8 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * DotsIndicator groups the variants of the Spark dots indicator, which shows the selected page of a
- * short sequence of pages.
+ * sequence of pages. Up to `maxVisibleDots` pages, one dot stands for each page. Beyond it, the
+ * dots slide inside a window of `maxVisibleDots` dots.
  *
  * The indicator is hidden from screen readers. The pages that it indicates must carry the spoken
  * position.
@@ -51,9 +53,16 @@ import kotlin.time.Duration.Companion.seconds
 public object DotsIndicator {
 
     /**
-     * DotsIndicator shows which page of a short sequence is visible, such as the slides of a
-     * carousel. One dot stands for one page. The dot of the selected page is wider than the others
-     * and has the full intent colour. The dots animate when [selectedPage] changes.
+     * DotsIndicator shows which page of a sequence is visible, such as the slides of a carousel.
+     * One dot stands for one page. The dot of the selected page is wider than the others and has
+     * the full intent colour. The dots animate when [selectedPage] changes.
+     *
+     * When [pageCount] is larger than [maxVisibleDots], the indicator shows a window of
+     * [maxVisibleDots] dots, and the width stays the same for every page. The window keeps the
+     * selected dot in the centre slot, except near the first and the last page. An outer dot of the
+     * window shrinks to [DotsIndicatorTokens.EdgeDotScale] when more pages are hidden on its side.
+     * A change from the last page to page 0, or from page 0 to the last page, fades the window out
+     * and in at the same place instead of sliding it across the row.
      *
      * The indicator is display-only. It does not react to taps. The consumer changes the page
      * through its own controls, such as a pager, and passes the new page as [selectedPage].
@@ -66,8 +75,7 @@ public object DotsIndicator {
      * The indicator is purely visual, so screen readers skip it. The pages that it indicates must
      * carry the spoken position, such as "Photo 3 of 5" in the state description of each page.
      *
-     * @param pageCount the number of pages, which is the number of dots. The indicator draws nothing
-     * when it is 0 or less.
+     * @param pageCount the number of pages. The indicator draws nothing when it is 0 or less.
      * @param selectedPage the index of the selected page, from 0. The indicator maps it into
      * `0 until pageCount` with a floor modulo, so page 7 of 5 selects dot 2 and page -1 selects the
      * last dot.
@@ -76,6 +84,8 @@ public object DotsIndicator {
      * [DotsIndicatorIntent.Surface] on dark or coloured backgrounds, such as images.
      * @param size the [DotsIndicatorSize] that sets the size of every dot and the gap between two
      * dots.
+     * @param maxVisibleDots the largest number of dots that the indicator shows at once. It must be
+     * an odd number of at least 3, or the function throws an [IllegalArgumentException].
      * @param enabled whether the indicator is enabled. A disabled indicator draws with the disabled
      * emphasis.
      */
@@ -86,21 +96,28 @@ public object DotsIndicator {
         modifier: Modifier = Modifier,
         intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
         size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
+        maxVisibleDots: Int = DotsIndicatorTokens.DefaultMaxVisibleDots,
         enabled: Boolean = true,
     ) {
         // Int.mod(0) throws, so a page count of 0 or less uses page 0. The indicator draws no dot.
         val targetPage = if (pageCount > 0) selectedPage.mod(pageCount) else 0
-        val animatedPosition by animateFloatAsState(
-            targetValue = targetPage.toFloat(),
-            animationSpec = DotsIndicatorDefaults.PositionAnimationSpec,
-            label = "DotsIndicatorPosition",
-        )
+        val animatedPosition = remember { Animatable(targetPage.toFloat()) }
+        val windowed = pageCount > maxVisibleDots
+        LaunchedEffect(targetPage, pageCount, windowed) {
+            animatedPosition.animateToDotsIndicatorPage(
+                page = targetPage,
+                pageCount = pageCount,
+                windowed = windowed,
+                animationSpec = DotsIndicatorDefaults.PositionAnimationSpec,
+            )
+        }
         Default(
             pageCount = pageCount,
-            position = { animatedPosition },
+            position = { animatedPosition.value },
             modifier = modifier,
             intent = intent,
             size = size,
+            maxVisibleDots = maxVisibleDots,
             enabled = enabled,
         )
     }
@@ -130,6 +147,12 @@ public object DotsIndicator {
      * between two dots is circular, so a swipe from the last page grows dot 0. A position that is
      * not finite counts as 0.
      *
+     * When [pageCount] is larger than [maxVisibleDots], the indicator shows a window of
+     * [maxVisibleDots] dots that slides with [position], and the width stays the same. An outer dot
+     * of the window shrinks to [DotsIndicatorTokens.EdgeDotScale] when more pages are hidden on its
+     * side. Between the last page and page 0, the window fades out and in at the same place instead
+     * of sliding across the row.
+     *
      * The indicator reads [position] in the draw phase only. A new value redraws the dots without a
      * recomposition or a new layout, so read the pager state inside the lambda.
      *
@@ -138,8 +161,7 @@ public object DotsIndicator {
      * The indicator is display-only and hidden from screen readers. The pages that it indicates
      * must carry the spoken position, such as "Photo 3 of 5" in the state description of each page.
      *
-     * @param pageCount the number of pages, which is the number of dots. The indicator draws nothing
-     * when it is 0 or less.
+     * @param pageCount the number of pages. The indicator draws nothing when it is 0 or less.
      * @param position returns the page index plus the fraction toward the next page. The fraction is
      * in `-0.5..0.5`, as [androidx.compose.foundation.pager.PagerState.currentPageOffsetFraction].
      * @param modifier the [Modifier] to be applied to the indicator.
@@ -147,6 +169,8 @@ public object DotsIndicator {
      * [DotsIndicatorIntent.Surface] on dark or coloured backgrounds, such as images.
      * @param size the [DotsIndicatorSize] that sets the size of every dot and the gap between two
      * dots.
+     * @param maxVisibleDots the largest number of dots that the indicator shows at once. It must be
+     * an odd number of at least 3, or the function throws an [IllegalArgumentException].
      * @param enabled whether the indicator is enabled. A disabled indicator draws with the disabled
      * emphasis.
      */
@@ -158,6 +182,7 @@ public object DotsIndicator {
         modifier: Modifier = Modifier,
         intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
         size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
+        maxVisibleDots: Int = DotsIndicatorTokens.DefaultMaxVisibleDots,
         enabled: Boolean = true,
     ) {
         SparkDotsIndicator(
@@ -166,6 +191,7 @@ public object DotsIndicator {
             modifier = modifier,
             intent = intent,
             size = size,
+            maxVisibleDots = maxVisibleDots,
             enabled = enabled,
         )
     }
@@ -201,8 +227,7 @@ public object DotsIndicator {
      * The indicator is purely visual, so screen readers skip it. The pages that it indicates must
      * carry the spoken position, such as "Photo 3 of 5" in the state description of each page.
      *
-     * @param pageCount the number of pages, which is the number of dots. The indicator draws nothing
-     * when it is 0 or less.
+     * @param pageCount the number of pages. The indicator draws nothing when it is 0 or less.
      * @param selectedPage the index of the selected page, from 0. The timer clamps it into
      * `0 until pageCount` to choose the next page. When [position] is null, the dots map it into
      * `0 until pageCount` with a floor modulo.
@@ -222,6 +247,8 @@ public object DotsIndicator {
      * [DotsIndicatorIntent.Surface] on dark or coloured backgrounds, such as images.
      * @param size the [DotsIndicatorSize] that sets the size of every dot and the gap between two
      * dots.
+     * @param maxVisibleDots the largest number of dots that the indicator shows at once, as the
+     * `maxVisibleDots` of [Default]. It does not change the timer.
      * @param enabled whether the indicator is enabled. A disabled indicator draws with the disabled
      * emphasis, and its timer does not run.
      */
@@ -237,6 +264,7 @@ public object DotsIndicator {
         loop: DotsIndicatorLoop = DotsIndicatorDefaults.Loop,
         intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
         size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
+        maxVisibleDots: Int = DotsIndicatorTokens.DefaultMaxVisibleDots,
         enabled: Boolean = true,
     ) {
         AutoDotsIndicator(
@@ -251,6 +279,7 @@ public object DotsIndicator {
             loop = loop,
             intent = intent,
             size = size,
+            maxVisibleDots = maxVisibleDots,
             enabled = enabled,
         )
     }

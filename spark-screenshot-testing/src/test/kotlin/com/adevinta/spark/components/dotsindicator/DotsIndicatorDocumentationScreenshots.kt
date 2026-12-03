@@ -97,6 +97,17 @@ internal class DotsIndicatorDocumentationScreenshots {
         }
     }
 
+    @Test
+    fun windowed() = paparazzi.sparkDocSnapshot {
+        Rows {
+            listOf("Start" to 0, "Middle" to 10, "End" to 19).forEach { (label, page) ->
+                LabelledRow(label = "$label (page ${page + 1} of 20)") {
+                    DotsIndicator.Default(pageCount = 20, selectedPage = page)
+                }
+            }
+        }
+    }
+
     @Composable
     private fun Rows(content: @Composable () -> Unit) {
         Column(

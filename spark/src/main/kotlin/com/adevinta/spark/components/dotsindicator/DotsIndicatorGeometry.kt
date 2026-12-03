@@ -115,3 +115,100 @@ internal inline fun forEachDot(
         ltrLeft += width + gap
     }
 }
+
+/**
+ * Calls [block] once for each visible dot, in index order, with the bounds and the colour of the
+ * dot. The draw phase calls it on every frame, so it is inline and allocates no object per dot.
+ *
+ * When [pageCount] is [maxVisibleDots] or less, it draws every dot as [forEachDot] does, at the
+ * full [dotSize] height.
+ *
+ * Otherwise, only a window of [maxVisibleDots] slots is visible, and the total width is
+ * [dotsIndicatorWidth] of [maxVisibleDots] dots. The function maps [position] into
+ * `0 until pageCount` with a floor modulo, and takes the window start from
+ * [dotsIndicatorWindowStart]. It calls [block] for the dots in the window and for the dot that
+ * enters or leaves it. Each slot has the width of [forEachDot], so the active width rule and the
+ * colour interpolation do not change. [dotsIndicatorDotScale] scales the width and the height of
+ * each dot, centred in its slot. A dot with a scale of 0 is not drawn.
+ *
+ * The function keeps every dot inside `0..totalWidth`. A dot that enters or leaves the window
+ * stays at the edge while it grows or shrinks, so the [androidx.compose.foundation.Canvas] needs
+ * no clip.
+ *
+ * When [isRtl] is true, the x axis is mirrored, so dot 0 sits at the right edge.
+ *
+ * @param pageCount the number of pages.
+ * @param maxVisibleDots the number of slots in the window, an odd number of at least 3.
+ * @param position the integer part is the selected page and the fraction is the progress toward
+ * the next page.
+ * @param dotSize the height of an unscaled dot and the width of an unscaled inactive dot, in pixels.
+ * @param gap the space between two slots, in pixels.
+ * @param activeColor the colour of a fully active dot.
+ * @param inactiveColor the colour of a fully inactive dot.
+ * @param isRtl whether the layout direction is right-to-left.
+ * @param block receives the dot index, the left edge, the top edge, the width and the height in
+ * pixels, and the colour.
+ */
+internal inline fun forEachVisibleDot(
+    pageCount: Int,
+    maxVisibleDots: Int,
+    position: Float,
+    dotSize: Float,
+    gap: Float,
+    activeColor: Color,
+    inactiveColor: Color,
+    isRtl: Boolean,
+    block: (index: Int, left: Float, top: Float, width: Float, height: Float, color: Color) -> Unit,
+) {
+    if (pageCount <= maxVisibleDots) {
+        forEachDot(
+            pageCount = pageCount,
+            position = position,
+            dotSize = dotSize,
+            gap = gap,
+            activeColor = activeColor,
+            inactiveColor = inactiveColor,
+            isRtl = isRtl,
+        ) { index, left, width, color ->
+            block(index, left, 0f, width, dotSize, color)
+        }
+        return
+    }
+    // NaN.mod(n) is NaN, so check isFinite before the modulo.
+    val wrappedPosition = if (position.isFinite()) position.mod(pageCount.toFloat()) else 0f
+    val totalWidth = dotsIndicatorWidth(pageCount = maxVisibleDots, dotSize = dotSize, gap = gap)
+    val windowStart = dotsIndicatorWindowStart(
+        position = wrappedPosition,
+        pageCount = pageCount,
+        maxVisibleDots = maxVisibleDots,
+    )
+    // The window start is never negative, so toInt is the floor.
+    val firstIndex = windowStart.toInt()
+    val firstFraction = windowStart - firstIndex
+    val lastIndex = min(pageCount - 1, firstIndex + maxVisibleDots)
+    var slotLeft = 0f
+    for (index in firstIndex..lastIndex) {
+        val progress = dotsIndicatorDotProgress(
+            position = wrappedPosition,
+            index = index,
+            pageCount = pageCount,
+        )
+        val slotWidth = dotsIndicatorDotWidth(dotSize = dotSize, progress = progress)
+        // The first slot is the part of the window that has slid out.
+        if (index == firstIndex) slotLeft = -firstFraction * (slotWidth + gap)
+        val scale = dotsIndicatorDotScale(
+            index = index,
+            position = wrappedPosition,
+            pageCount = pageCount,
+            maxVisibleDots = maxVisibleDots,
+        )
+        if (scale > 0f) {
+            val width = slotWidth * scale
+            val height = dotSize * scale
+            val ltrLeft = (slotLeft + (slotWidth - width) / 2f).coerceIn(0f, totalWidth - width)
+            val left = if (isRtl) totalWidth - ltrLeft - width else ltrLeft
+            block(index, left, (dotSize - height) / 2f, width, height, lerp(inactiveColor, activeColor, progress))
+        }
+        slotLeft += slotWidth + gap
+    }
+}

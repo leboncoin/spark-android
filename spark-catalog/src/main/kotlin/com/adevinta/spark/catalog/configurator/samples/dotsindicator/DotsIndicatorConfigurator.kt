@@ -45,6 +45,7 @@ import com.adevinta.spark.catalog.util.SampleSourceUrl
 import com.adevinta.spark.components.dotsindicator.DotsIndicator
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorDefaults
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorIntent
+import com.adevinta.spark.components.dotsindicator.DotsIndicatorTokens
 import com.adevinta.spark.components.slider.Slider
 import com.adevinta.spark.components.slider.SliderIntent
 import com.adevinta.spark.components.spacer.VerticalSpacer
@@ -57,11 +58,15 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val MinPageCount = 1
 
-// Seven pages is the maximum of the spec. Large with seven pages is 256 dp wide and fits a phone.
-private const val MaxPageCount = 7
+// Windowing lifts the seven-page limit of the spec. Beyond maxVisibleDots pages, the indicator keeps
+// the width of maxVisibleDots dots. Large with seven dots is 256 dp wide and fits a phone.
+private const val MaxPageCount = 20
 
 private val IntervalSeconds = persistentListOf(1, 3, 5)
 private val IntervalOptions = IntervalSeconds.map { "$it s" }.toPersistentList()
+
+private val MaxVisibleDotsValues = persistentListOf(3, 5, 7)
+private val MaxVisibleDotsOptions = MaxVisibleDotsValues.map { "$it" }.toPersistentList()
 
 internal val DotsIndicatorConfigurator: Configurator = Configurator(
     id = "dots-indicator",
@@ -78,6 +83,7 @@ private fun ColumnScope.DotsIndicatorSample() {
     var selectedPage by rememberSaveable { mutableIntStateOf(0) }
     var intent by rememberSaveable { mutableStateOf(DotsIndicatorDefaults.Intent) }
     var size by rememberSaveable { mutableStateOf(DotsIndicatorDefaults.Size) }
+    var maxVisibleDots by rememberSaveable { mutableIntStateOf(DotsIndicatorTokens.DefaultMaxVisibleDots) }
     var enabled by rememberSaveable { mutableStateOf(true) }
     var automatic by rememberSaveable { mutableStateOf(false) }
     var intervalSeconds by rememberSaveable { mutableIntStateOf(3) }
@@ -101,6 +107,7 @@ private fun ColumnScope.DotsIndicatorSample() {
                 loop = loop,
                 intent = intent,
                 size = size,
+                maxVisibleDots = maxVisibleDots,
                 enabled = enabled,
             )
         } else {
@@ -109,6 +116,7 @@ private fun ColumnScope.DotsIndicatorSample() {
                 selectedPage = selectedPage,
                 intent = intent,
                 size = size,
+                maxVisibleDots = maxVisibleDots,
                 enabled = enabled,
             )
         }
@@ -150,6 +158,14 @@ private fun ColumnScope.DotsIndicatorSample() {
         title = "Size",
         selectedOption = size,
         onOptionSelect = { size = it },
+    )
+
+    ButtonGroup(
+        modifier = Modifier.fillMaxWidth(),
+        title = "Max visible dots",
+        selectedOption = MaxVisibleDotsOptions[MaxVisibleDotsValues.indexOf(maxVisibleDots)],
+        onOptionSelect = { maxVisibleDots = MaxVisibleDotsValues[MaxVisibleDotsOptions.indexOf(it)] },
+        options = MaxVisibleDotsOptions,
     )
 
     SwitchLabelled(

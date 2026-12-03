@@ -100,6 +100,7 @@ internal fun AutoDotsIndicator(
     loop: DotsIndicatorLoop = DotsIndicatorDefaults.Loop,
     intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
     size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
+    maxVisibleDots: Int = DotsIndicatorTokens.DefaultMaxVisibleDots,
     enabled: Boolean = true,
 ) {
     require(interval > Duration.ZERO) { "interval must be positive, but was $interval" }
@@ -128,6 +129,7 @@ internal fun AutoDotsIndicator(
             modifier = modifier,
             intent = intent,
             size = size,
+            maxVisibleDots = maxVisibleDots,
             enabled = enabled,
         )
     } else {
@@ -137,6 +139,7 @@ internal fun AutoDotsIndicator(
             modifier = modifier,
             intent = intent,
             size = size,
+            maxVisibleDots = maxVisibleDots,
             enabled = enabled,
         )
     }
