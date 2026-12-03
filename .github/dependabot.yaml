@@ -11,6 +11,8 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    cooldown:
+      default-days: 0 # zizmor: ignore[dependabot-cooldown]
     registries: "*"
     labels: [ ]
     groups:
