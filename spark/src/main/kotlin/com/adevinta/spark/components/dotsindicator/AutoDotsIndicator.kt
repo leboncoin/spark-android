@@ -81,7 +81,10 @@ internal fun nextAutoStep(
  *
  * The timer restarts on every change of [selectedPage], [interval], [paused], [enabled], [loop],
  * [touchExplorationEnabled], or the lifecycle. It runs only while the lifecycle is at least
- * [Lifecycle.State.RESUMED]. A change of [pageCount] does not restart it.
+ * [Lifecycle.State.RESUMED]. A change of [pageCount] or [position] does not restart it.
+ *
+ * When [position] is not null, the dots draw it, and [selectedPage] drives only the timer. When it
+ * is null, the dots animate to [selectedPage].
  */
 @InternalSparkApi
 @Composable
@@ -92,10 +95,11 @@ internal fun AutoDotsIndicator(
     onPageChange: (Int) -> Unit,
     touchExplorationEnabled: Boolean,
     modifier: Modifier = Modifier,
+    position: (() -> Float)? = null,
     paused: Boolean = false,
-    loop: DotsIndicatorLoop = DotsIndicatorLoop.Stop,
-    intent: DotsIndicatorIntent = DotsIndicatorIntent.Support,
-    size: DotsIndicatorSize = DotsIndicatorSize.Medium,
+    loop: DotsIndicatorLoop = DotsIndicatorDefaults.Loop,
+    intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
+    size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
     enabled: Boolean = true,
 ) {
     require(interval > Duration.ZERO) { "interval must be positive, but was $interval" }
@@ -116,14 +120,26 @@ internal fun AutoDotsIndicator(
         }
     }
 
-    DotsIndicator.Default(
-        pageCount = pageCount,
-        selectedPage = selectedPage,
-        modifier = modifier,
-        intent = intent,
-        size = size,
-        enabled = enabled,
-    )
+    if (position != null) {
+        // Pass the lambda through unread, so that the dots read it in the draw phase only.
+        DotsIndicator.Default(
+            pageCount = pageCount,
+            position = position,
+            modifier = modifier,
+            intent = intent,
+            size = size,
+            enabled = enabled,
+        )
+    } else {
+        DotsIndicator.Default(
+            pageCount = pageCount,
+            selectedPage = selectedPage,
+            modifier = modifier,
+            intent = intent,
+            size = size,
+            enabled = enabled,
+        )
+    }
 }
 
 /**

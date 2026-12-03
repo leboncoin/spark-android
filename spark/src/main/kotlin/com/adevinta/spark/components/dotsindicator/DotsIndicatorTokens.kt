@@ -23,8 +23,7 @@ package com.adevinta.spark.components.dotsindicator
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import com.adevinta.spark.ExperimentalSparkApi
 import com.adevinta.spark.SparkTheme
 
@@ -32,42 +31,38 @@ import com.adevinta.spark.SparkTheme
  * Component tokens for [DotsIndicator]. It is the single source of the design values, so the
  * component reads them from one place instead of inlining them at every call site.
  *
- * The sizes, the gaps and the colours come from the Figma node `16790-33522` (Spark Design System,
- * Dots indicator component set). The corner radius is not a token. The drawing computes it as half
- * the dot size.
+ * The tokens are the colours, the active width ratio, the animation duration and the disabled
+ * alpha. The dot sizes and the gaps are in [DotsIndicatorSize], from the Figma node `16790-33522`
+ * (Spark Design System, Dots indicator component set). [DotsIndicatorIntent] reads [SupportColor]
+ * and [SurfaceColor], and the inactive dots use [inactiveColor]. The corner radius is not a token.
+ * The drawing computes it as half the dot size.
  */
 @ExperimentalSparkApi
 public object DotsIndicatorTokens {
 
-    /** The dot size of [DotsIndicatorSize.Small]: 4 dp, from the Figma node `16790-33522`. */
-    public val SmallDotSize: Dp = 4.dp
-
-    /** The dot size of [DotsIndicatorSize.Medium]: 8 dp, from the Figma node `16790-33522`. */
-    public val MediumDotSize: Dp = 8.dp
-
-    /** The dot size of [DotsIndicatorSize.Large]: 16 dp, from the Figma node `16790-33522`. */
-    public val LargeDotSize: Dp = 16.dp
-
     /** The width of the active dot, as a multiple of [DotsIndicatorSize.dotSize]. */
     public const val ActiveDotWidthRatio: Float = 4f
 
-    /**
-     * The gap between two dots of [DotsIndicatorSize.Small]: 4 dp, the Figma `Spacing/sm` value of
-     * the node `16790-33522`.
-     */
-    public val SmallGap: Dp = 4.dp
+    /** The colour of the active dot of [DotsIndicatorIntent.Support], the theme support colour. */
+    public val SupportColor: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = SparkTheme.colors.support
+
+    /** The colour of the active dot of [DotsIndicatorIntent.Surface], the theme surface colour. */
+    public val SurfaceColor: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = SparkTheme.colors.surface
 
     /**
-     * The gap between two dots of [DotsIndicatorSize.Medium]: 8 dp, the Figma `Spacing/md` value of
-     * the node `16790-33522`.
+     * Returns the colour of an inactive dot for the [activeColor] of the intent. It is [activeColor]
+     * with the icon medium emphasis of the current theme, [com.adevinta.spark.tokens.SparkColors.dim2],
+     * as its alpha.
      */
-    public val MediumGap: Dp = 8.dp
-
-    /**
-     * The gap between two dots of [DotsIndicatorSize.Large]: 16 dp, the Figma `Spacing/lg` value of
-     * the node `16790-33522`.
-     */
-    public val LargeGap: Dp = 16.dp
+    @Composable
+    @ReadOnlyComposable
+    public fun inactiveColor(activeColor: Color): Color = activeColor.copy(alpha = SparkTheme.colors.dim2)
 
     /** The duration of the animation that moves the active dot to a new page, in milliseconds. */
     public const val PositionAnimationDurationMillis: Int = 250

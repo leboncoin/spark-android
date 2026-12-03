@@ -79,6 +79,17 @@ internal class DotsIndicatorScreenshot {
     }
 
     @Test
+    fun dotsIndicatorPositionHalfway() {
+        paparazzi.sparkSnapshotNightMode {
+            Column(verticalArrangement = spacedBy(8.dp)) {
+                DotsIndicatorSize.entries.forEach { size ->
+                    DotsIndicator.Default(pageCount = 5, position = { 0.5f }, size = size)
+                }
+            }
+        }
+    }
+
+    @Test
     fun dotsIndicatorRtl() {
         paparazzi.sparkSnapshotNightMode {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

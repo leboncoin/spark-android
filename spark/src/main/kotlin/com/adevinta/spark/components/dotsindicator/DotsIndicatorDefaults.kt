@@ -24,28 +24,35 @@ package com.adevinta.spark.components.dotsindicator
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.unit.Dp
 import com.adevinta.spark.ExperimentalSparkApi
 
 /**
- * Default behaviours of [DotsIndicator]. The design values are in [DotsIndicatorTokens].
+ * Default values of [DotsIndicator]. The design values are in [DotsIndicatorTokens].
  */
 @ExperimentalSparkApi
 public object DotsIndicatorDefaults {
 
+    /** The default [DotsIndicatorIntent] of every [DotsIndicator] variant. */
+    public val Intent: DotsIndicatorIntent = DotsIndicatorIntent.Support
+
+    /** The default [DotsIndicatorSize] of every [DotsIndicator] variant. */
+    public val Size: DotsIndicatorSize = DotsIndicatorSize.Medium
+
     /**
-     * [AnimationSpec] used when the selected page changes. It lasts
-     * [DotsIndicatorTokens.PositionAnimationDurationMillis].
+     * The default [DotsIndicatorLoop] of [DotsIndicator.Auto]. It stops the timer on the last page.
      */
-    internal val PositionAnimationSpec: AnimationSpec<Float> = tween(
+    public val Loop: DotsIndicatorLoop = DotsIndicatorLoop.Stop
+
+    /**
+     * [AnimationSpec] that the indicator uses when the selected page changes. It lasts
+     * [DotsIndicatorTokens.PositionAnimationDurationMillis] with [FastOutSlowInEasing].
+     *
+     * Use it when you animate the position yourself and pass it to the overload of
+     * [DotsIndicator.Default] that takes a `position` lambda, for example for a programmatic jump
+     * to a page. The dots then move as they do with a `selectedPage` index.
+     */
+    public val PositionAnimationSpec: AnimationSpec<Float> = tween(
         durationMillis = DotsIndicatorTokens.PositionAnimationDurationMillis,
         easing = FastOutSlowInEasing,
     )
-
-    /** Gap between two dots of [size], read from the gap tokens of [DotsIndicatorTokens]. */
-    internal fun gap(size: DotsIndicatorSize): Dp = when (size) {
-        DotsIndicatorSize.Small -> DotsIndicatorTokens.SmallGap
-        DotsIndicatorSize.Medium -> DotsIndicatorTokens.MediumGap
-        DotsIndicatorSize.Large -> DotsIndicatorTokens.LargeGap
-    }
 }

@@ -38,7 +38,7 @@ class DotsIndicatorGeometryTest {
 
     private data class Dot(val left: Float, val width: Float, val color: Color)
 
-    private fun dots(position: Float, isRtl: Boolean = false): List<Dot> {
+    private fun dots(position: Float, isRtl: Boolean = false, pageCount: Int = this.pageCount): List<Dot> {
         val result = mutableListOf<Dot>()
         forEachDot(
             pageCount = pageCount,
@@ -116,7 +116,7 @@ class DotsIndicatorGeometryTest {
     fun totalWidthIsConstant() {
         val expected = (pageCount + 3) * dotSize + (pageCount - 1) * gap
         assertEquals(expected, dotsIndicatorWidth(pageCount = pageCount, dotSize = dotSize, gap = gap))
-        listOf(0f, 0.5f, 1f).forEach { position ->
+        listOf(0f, 0.5f, 1f, 4.5f, -0.25f).forEach { position ->
             val dots = dots(position = position)
             assertEquals(expected, dots.sumOf { it.width.toDouble() }.toFloat() + (pageCount - 1) * gap)
         }
@@ -138,9 +138,66 @@ class DotsIndicatorGeometryTest {
     }
 
     @Test
-    fun positionOutOfRange_isClamped() {
-        assertEquals(dots(position = 0f), dots(position = -2f))
-        assertEquals(dots(position = 4f), dots(position = 10f))
+    fun positionQuarter_firstDotKeepsThreeQuartersOfTheExtraWidth() {
+        val dots = dots(position = 0.25f)
+
+        assertEquals(26f, dots[0].width, Tolerance)
+        assertEquals(14f, dots[1].width, Tolerance)
+        dots.drop(2).forEach { dot -> assertEquals(8f, dot.width) }
+        assertLayout(dots)
+    }
+
+    @Test
+    fun positionOutOfRange_wrapsAroundThePageCount() {
+        assertEquals(dots(position = 0f), dots(position = 5f))
+        assertEquals(dots(position = 0f), dots(position = -5f))
+        assertEquals(dots(position = 2f), dots(position = 7f))
+        assertEquals(dots(position = 4f), dots(position = -1f))
+    }
+
+    @Test
+    fun positionBetweenLastAndFirstPage_lastAndFirstDotsShareTheActiveWidth() {
+        listOf(4.5f, -0.5f).forEach { position ->
+            val dots = dots(position = position)
+
+            assertEquals(20f, dots[0].width, Tolerance, "dot 0 at $position")
+            assertEquals(20f, dots[4].width, Tolerance, "dot 4 at $position")
+            dots.subList(1, 4).forEach { dot -> assertEquals(8f, dot.width, "inner dot at $position") }
+            assertLayout(dots)
+        }
+    }
+
+    @Test
+    fun positionPastLastPage_firstDotGrowsTowardTheActiveWidth() {
+        // Position 4.7 is 0.7 of the way from page 4 to page 0. Dot 0 gets progress 0.7
+        // (8 + 0.7 * 24) and dot 4 keeps progress 0.3 (8 + 0.3 * 24).
+        listOf(4.7f, -0.3f).forEach { position ->
+            val dots = dots(position = position)
+
+            assertEquals(24.8f, dots[0].width, Tolerance, "dot 0 at $position")
+            assertEquals(15.2f, dots[4].width, Tolerance, "dot 4 at $position")
+        }
+        assertEquals(0.7f, dotsIndicatorDotProgress(position = 4.7f, index = 0, pageCount = pageCount), Tolerance)
+        assertEquals(0.7f, dotsIndicatorDotProgress(position = -0.3f, index = 0, pageCount = pageCount), Tolerance)
+        assertEquals(0.3f, dotsIndicatorDotProgress(position = -0.3f, index = 4, pageCount = pageCount), Tolerance)
+    }
+
+    @Test
+    fun positionNotFinite_drawsLikePositionZero() {
+        val expected = dots(position = 0f)
+
+        assertEquals(expected, dots(position = Float.NaN))
+        assertEquals(expected, dots(position = Float.POSITIVE_INFINITY))
+        assertEquals(expected, dots(position = Float.NEGATIVE_INFINITY))
+    }
+
+    @Test
+    fun singlePage_fractionalPositionKeepsTheActiveWidth() {
+        val dots = dots(position = 0.5f, pageCount = 1)
+
+        assertEquals(1, dots.size)
+        assertEquals(32f, dots[0].width)
+        assertColor(activeColor, dots[0].color)
     }
 
     @Test
@@ -158,5 +215,9 @@ class DotsIndicatorGeometryTest {
 
         assertEquals(0, calls)
         assertEquals(0f, dotsIndicatorWidth(pageCount = 0, dotSize = dotSize, gap = gap))
+    }
+
+    private companion object {
+        const val Tolerance = 0.001f
     }
 }
