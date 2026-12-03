@@ -44,18 +44,25 @@ import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SampleSourceUrl
 import com.adevinta.spark.components.dotsindicator.DotsIndicator
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorIntent
+import com.adevinta.spark.components.dotsindicator.DotsIndicatorLoop
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorSize
 import com.adevinta.spark.components.slider.Slider
 import com.adevinta.spark.components.slider.SliderIntent
 import com.adevinta.spark.components.spacer.VerticalSpacer
 import com.adevinta.spark.components.text.Text
 import com.adevinta.spark.components.toggles.SwitchLabelled
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 
 private const val MinPageCount = 1
 
 // Seven pages is the maximum of the spec. Large with seven pages is 256 dp wide and fits a phone.
 private const val MaxPageCount = 7
+
+private val IntervalSeconds = persistentListOf(1, 3, 5)
+private val IntervalOptions = IntervalSeconds.map { "$it s" }.toPersistentList()
 
 internal val DotsIndicatorConfigurator: Configurator = Configurator(
     id = "dots-indicator",
@@ -73,6 +80,10 @@ private fun ColumnScope.DotsIndicatorSample() {
     var intent by rememberSaveable { mutableStateOf(DotsIndicatorIntent.Support) }
     var size by rememberSaveable { mutableStateOf(DotsIndicatorSize.Medium) }
     var enabled by rememberSaveable { mutableStateOf(true) }
+    var automatic by rememberSaveable { mutableStateOf(false) }
+    var intervalSeconds by rememberSaveable { mutableIntStateOf(3) }
+    var loop by rememberSaveable { mutableStateOf(DotsIndicatorLoop.Stop) }
+    var paused by rememberSaveable { mutableStateOf(false) }
 
     val background = if (intent == DotsIndicatorIntent.Surface) SparkTheme.colors.support else Color.Transparent
     Box(
@@ -81,13 +92,27 @@ private fun ColumnScope.DotsIndicatorSample() {
             .background(color = background, shape = SparkTheme.shapes.small)
             .padding(16.dp),
     ) {
-        DotsIndicator.Default(
-            pageCount = pageCount,
-            selectedPage = selectedPage,
-            intent = intent,
-            size = size,
-            enabled = enabled,
-        )
+        if (automatic) {
+            DotsIndicator.Auto(
+                pageCount = pageCount,
+                selectedPage = selectedPage,
+                interval = intervalSeconds.seconds,
+                onPageChange = { selectedPage = it },
+                paused = paused,
+                loop = loop,
+                intent = intent,
+                size = size,
+                enabled = enabled,
+            )
+        } else {
+            DotsIndicator.Default(
+                pageCount = pageCount,
+                selectedPage = selectedPage,
+                intent = intent,
+                size = size,
+                enabled = enabled,
+            )
+        }
     }
 
     VerticalSpacer(16.dp)
@@ -133,6 +158,37 @@ private fun ColumnScope.DotsIndicatorSample() {
         onCheckedChange = { enabled = it },
     ) {
         Text(text = "Enabled")
+    }
+
+    SwitchLabelled(
+        checked = automatic,
+        onCheckedChange = { automatic = it },
+    ) {
+        Text(text = "Automatic")
+    }
+
+    if (automatic) {
+        ButtonGroup(
+            modifier = Modifier.fillMaxWidth(),
+            title = "Interval",
+            selectedOption = IntervalOptions[IntervalSeconds.indexOf(intervalSeconds)],
+            onOptionSelect = { intervalSeconds = IntervalSeconds[IntervalOptions.indexOf(it)] },
+            options = IntervalOptions,
+        )
+
+        ButtonGroup(
+            modifier = Modifier.fillMaxWidth(),
+            title = "Loop",
+            selectedOption = loop,
+            onOptionSelect = { loop = it },
+        )
+
+        SwitchLabelled(
+            checked = paused,
+            onCheckedChange = { paused = it },
+        ) {
+            Text(text = "Paused")
+        }
     }
 }
 

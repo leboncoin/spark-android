@@ -43,6 +43,60 @@ Column(horizontalAlignment = Alignment.CenterHorizontally) {
 > [!NOTE]
 > `DotsIndicator` is marked with `@ExperimentalSparkApi`. Opt in to use it.
 
+## Automatic Variant
+
+`DotsIndicator.Auto` is `Default` with a timer. After each `interval`, it calls `onPageChange` with the next page. The indicator does not scroll anything. Your code scrolls the pager in `onPageChange`, and the new page comes back as `selectedPage`.
+
+With a pager, follow these rules:
+
+- Pass `pagerState.settledPage` as `selectedPage`, not `currentPage`. The timer then restarts only when a scroll ends.
+- Set `paused` while the user drags or presses the pager. Use `collectIsDraggedAsState()` and `collectIsPressedAsState()` on `pagerState.interactionSource`. Do not use `isScrollInProgress`, because the automatic scroll also sets it.
+- Show a visible pause button and pass its state to `paused`.
+
+```kotlin
+val pagerState = rememberPagerState(pageCount = { 5 })
+val scope = rememberCoroutineScope()
+val dragged by pagerState.interactionSource.collectIsDraggedAsState()
+val pressed by pagerState.interactionSource.collectIsPressedAsState()
+var userPaused by rememberSaveable { mutableStateOf(false) }
+
+Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    HorizontalPager(state = pagerState) { page ->
+        Slide(page)
+    }
+    DotsIndicator.Auto(
+        pageCount = pagerState.pageCount,
+        selectedPage = pagerState.settledPage,
+        interval = 3.seconds,
+        onPageChange = { page ->
+            scope.launch { pagerState.animateScrollToPage(page) }
+        },
+        paused = userPaused || dragged || pressed,
+        loop = DotsIndicatorLoop.Restart,
+    )
+    Button.Tertiary(
+        onClick = { userPaused = !userPaused },
+        text = if (userPaused) "Play" else "Pause",
+    )
+}
+```
+
+Use a string resource for the button text in your app.
+
+`loop` sets the page after the last page:
+
+| Loop | After the last page |
+|------|---------------------|
+| `Stop` (default) | The indicator stays on the last page and requests no further page. |
+| `Restart` | The indicator requests the first page. Use it with a looping pager. |
+| `Reverse` | The indicator goes backward to the first page, then forward again. |
+
+How the timer behaves:
+
+- The interval restarts on every change of `selectedPage`. A manual page change gives the user a full interval on the new page.
+- The timer runs only while the lifecycle is `RESUMED`, `enabled` is true, and `paused` is false.
+- `interval` must be positive. A zero or negative interval throws an `IllegalArgumentException`.
+
 ## Sizes
 
 Unselected dots are circles. The selected dot is fully rounded and four times as wide as the others. The gap between two dots equals the dot size.
@@ -124,6 +178,12 @@ HorizontalPager(state = pagerState) { page ->
 `R.string.photo_position` is a string resource of your app, such as `Photo %1$d of %2$d`, so the text follows the app language.
 
 The indicator has no click action. Make sure that your own controls are reachable and labelled.
+
+### Automatic changes
+
+Content that moves automatically for more than five seconds needs a way to pause, stop or hide it (WCAG 2.2.2, Pause, Stop, Hide). `DotsIndicator.Auto` does not draw this control. You must offer a visible pause control, and pass its state to `paused`.
+
+The timer also stops while touch exploration is on, such as when TalkBack runs. This stop is a safety net only. It does not replace the visible pause control, because other users, for example users with a cognitive disability, still need it.
 
 ## Design Guidelines
 
