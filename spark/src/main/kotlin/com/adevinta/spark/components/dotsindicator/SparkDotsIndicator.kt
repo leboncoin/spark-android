@@ -140,6 +140,10 @@ internal fun DotsIndicatorCanvas(
  * Animates this position to [page] with [animationSpec], and wraps across the end of the row
  * when the indicator is [windowed].
  *
+ * The position first snaps into `0 until pageCount` with a floor modulo. The draw phase applies the
+ * same modulo, so the snap draws the same image. After a change of [pageCount], the position then
+ * starts inside the new range and does not loop the row on its way to [page].
+ *
  * When [windowed] is false, the position animates linearly to [page], as before the window.
  *
  * When [windowed] is true, a change from the last page to page 0 animates through the wrap segment
@@ -159,15 +163,19 @@ internal suspend fun Animatable<Float, AnimationVector1D>.animateToDotsIndicator
     animationSpec: AnimationSpec<Float>,
 ) {
     val target = page.toFloat()
+    val previousTarget = targetValue
+    if (pageCount > 0) {
+        val normalised = value.mod(pageCount.toFloat())
+        if (normalised != value) snapTo(normalised)
+    }
     if (!windowed || pageCount <= 1) {
         animateTo(target, animationSpec)
         return
     }
     val count = pageCount.toFloat()
     val last = pageCount - 1
-    val previousPage = targetValue.roundToInt().mod(pageCount)
-    val current = value.mod(count)
-    if (current != value) snapTo(current)
+    val previousPage = previousTarget.roundToInt().mod(pageCount)
+    val current = value
     val wraps = (previousPage == last && page == 0) || (previousPage == 0 && page == last) || current > last
     when {
         !wraps -> animateTo(target, animationSpec)

@@ -247,6 +247,48 @@ class DotsIndicatorWindowedTest {
     }
 
     @Test
+    fun page_count_drop_to_unwindowed_does_not_spin_the_dot() {
+        var pageCount by mutableIntStateOf(WindowedPageCount)
+        selectedPage = 15
+        composeTestRule.setContent {
+            DotsIndicatorTestContent(colors) {
+                DotsIndicator.Default(
+                    pageCount = pageCount,
+                    selectedPage = selectedPage,
+                    modifier = Modifier.testTag(IndicatorTag),
+                    size = size,
+                )
+            }
+        }
+        composeTestRule.mainClock.autoAdvance = false
+        val dot = size.dotSize.toPx()
+
+        pageCount = 5
+        selectedPage = 2
+        composeTestRule.waitForIdle()
+
+        // From page 15 of 20 to page 2 of 5, the active dot moves from dot 0 to dot 2. A linear
+        // animation from 15 loops the row and draws dot 3 or dot 4 as the widest or active dot.
+        var elapsed = 0L
+        while (elapsed < 500) {
+            composeTestRule.mainClock.advanceTimeByFrame()
+            elapsed += FrameMillis
+            composeTestRule.waitForIdle()
+            val dots = dots()
+            if (dots.size != 5) continue
+            val widest = dots.indices.maxBy { dots[it].length }
+            assertTrue("widest dot $widest after $elapsed ms", widest < 3)
+            assertTrue(
+                "active dot 3 or 4 after $elapsed ms",
+                dots[3].kind != Kind.Active && dots[4].kind != Kind.Active,
+            )
+        }
+
+        assertEquals("widths", listOf(dot, dot, 4 * dot, dot, dot), dotWidths())
+        assertEquals("active dot", Kind.Active, dots()[2].kind)
+    }
+
+    @Test
     fun position_overload_follows_a_fractional_position() {
         setPosition { 10.5f }
         val dot = size.dotSize.toPx()

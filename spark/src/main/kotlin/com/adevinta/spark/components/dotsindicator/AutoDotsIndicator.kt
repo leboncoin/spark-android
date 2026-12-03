@@ -81,7 +81,8 @@ internal fun nextAutoStep(
  *
  * The timer restarts on every change of [selectedPage], [interval], [paused], [enabled], [loop],
  * [touchExplorationEnabled], or the lifecycle. It runs only while the lifecycle is at least
- * [Lifecycle.State.RESUMED]. A change of [pageCount] or [position] does not restart it.
+ * [Lifecycle.State.RESUMED]. A change of [pageCount] or [position] does not restart it. After it
+ * calls [onPageChange], a lifecycle move does not restart it until one of these keys changes.
  *
  * When [position] is not null, the dots draw it, and [selectedPage] drives only the timer. When it
  * is null, the dots animate to [selectedPage].
@@ -112,11 +113,15 @@ internal fun AutoDotsIndicator(
 
     LaunchedEffect(selectedPage, interval, paused, enabled, loop, touchExplorationEnabled, lifecycle) {
         if (paused || !enabled || touchExplorationEnabled) return@LaunchedEffect
+        // When the caller ignores the call, a lifecycle move must not call again for the same page.
+        var called = false
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (called) return@repeatOnLifecycle
             delay(interval)
             // Read pageCount at fire time, so that a count change keeps the requested page in range.
             val step = nextAutoStep(selectedPage, currentPageCount, loop, forward) ?: return@repeatOnLifecycle
             forward = step.forward
+            called = true
             currentOnPageChange(step.page)
         }
     }

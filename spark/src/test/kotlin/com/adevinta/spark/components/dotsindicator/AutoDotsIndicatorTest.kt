@@ -78,6 +78,20 @@ class AutoDotsIndicatorTest {
     }
 
     @Test
+    fun ignored_call_is_not_repeated_after_a_lifecycle_cycle() {
+        val owner = TestLifecycleOwner(Lifecycle.State.RESUMED)
+        setIndicator(writeBack = false, lifecycleOwner = owner)
+
+        advanceBy(Interval)
+        assertEquals(listOf(1), calls, "one call at the interval")
+
+        composeTestRule.runOnIdle { owner.currentState = Lifecycle.State.STARTED }
+        composeTestRule.runOnIdle { owner.currentState = Lifecycle.State.RESUMED }
+        advanceBy(Interval * 2)
+        assertEquals(listOf(1), calls, "no repeat for the same page after STARTED to RESUMED")
+    }
+
+    @Test
     fun restart_loops_back_to_the_first_page() {
         setIndicator(loop = DotsIndicatorLoop.Restart)
 
