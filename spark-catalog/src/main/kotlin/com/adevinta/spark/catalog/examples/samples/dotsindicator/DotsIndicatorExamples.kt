@@ -37,6 +37,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -69,7 +71,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 private const val DotsIndicatorExampleDescription = "DotsIndicator examples"
-private const val DotsIndicatorExampleSourceUrl = "$SampleSourceUrl/DotsIndicatorSamples.kt"
+private const val DotsIndicatorExampleSourceUrl = "$SampleSourceUrl/dotsindicator/DotsIndicatorExamples.kt"
 private const val PageCount = 5
 private const val JumpPageCount = 7
 private const val JumpStep = 3
@@ -167,12 +169,29 @@ private fun ColumnScope.DotsIndicatorIntentsExample() {
     VerticalSpacer(16.dp)
     Text(text = DotsIndicatorIntent.Surface.name, style = SparkTheme.typography.headline2)
     VerticalSpacer(8.dp)
+    DotsIndicatorContrastContainer(intent = DotsIndicatorIntent.Surface) {
+        DotsIndicator.Default(pageCount = PageCount, selectedPage = 1, intent = DotsIndicatorIntent.Surface)
+    }
+}
+
+/**
+ * A padded box with the small shape. For the Surface intent, the box fills with the support colour,
+ * because the catalog background is the surface colour and the Surface dots would not show on it.
+ * For other intents the box is transparent, so the layout does not move when the intent changes.
+ */
+@Composable
+internal fun DotsIndicatorContrastContainer(
+    intent: DotsIndicatorIntent,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val color = if (intent == DotsIndicatorIntent.Surface) SparkTheme.colors.support else Color.Transparent
     Box(
-        modifier = Modifier
-            .background(color = SparkTheme.colors.support, shape = SparkTheme.shapes.small)
+        modifier = modifier
+            .background(color = color, shape = SparkTheme.shapes.small)
             .padding(16.dp),
     ) {
-        DotsIndicator.Default(pageCount = PageCount, selectedPage = 1, intent = DotsIndicatorIntent.Surface)
+        content()
     }
 }
 
@@ -184,23 +203,7 @@ private fun ColumnScope.DotsIndicatorAutomaticExample() {
     val dragged by pagerState.interactionSource.collectIsDraggedAsState()
     val pressed by pagerState.interactionSource.collectIsPressedAsState()
 
-    HorizontalPager(
-        state = pagerState,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(160.dp),
-    ) { page ->
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(160.dp)
-                .background(color = SparkTheme.colors.supportContainer, shape = SparkTheme.shapes.small)
-                .semantics { stateDescription = "Page ${page + 1} of $PageCount" },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = "Page ${page + 1}", style = SparkTheme.typography.headline2)
-        }
-    }
+    ExamplePager(pagerState = pagerState, realPageCount = PageCount)
     VerticalSpacer(16.dp)
     DotsIndicator.Auto(
         pageCount = PageCount,
@@ -254,26 +257,7 @@ private fun ColumnScope.DotsIndicatorLoopingExample() {
 private fun ColumnScope.DotsIndicatorJumpExample() {
     val pagerState = rememberPagerState(pageCount = { JumpPageCount })
     val scope = rememberCoroutineScope()
-    val position = remember { Animatable(pagerState.currentPage.toFloat()) }
-    val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
-    LaunchedEffect(pagerState, isDragged) {
-        if (isDragged) {
-            // While the user drags, the dots follow the finger.
-            snapshotFlow { pagerState.currentPage + pagerState.currentPageOffsetFraction }
-                .collect { position.snapTo(it) }
-        } else {
-            // During animateScrollToPage the pager can skip pages, so the raw position can jump.
-            // Animate to the target page instead, with the duration and easing of the selectedPage
-            // overload of DotsIndicator.Default.
-            snapshotFlow { pagerState.targetPage }
-                .collectLatest { target ->
-                    position.animateTo(
-                        targetValue = target.toFloat(),
-                        animationSpec = DotsIndicatorDefaults.PositionAnimationSpec,
-                    )
-                }
-        }
-    }
+    val position = rememberJumpAwarePosition(pagerState)
     ExamplePager(pagerState = pagerState, realPageCount = JumpPageCount)
     VerticalSpacer(16.dp)
     DotsIndicator.Default(
@@ -314,27 +298,7 @@ private fun ColumnScope.DotsIndicatorWindowedExample() {
     // The position counts pages from WindowedInitialPage, so it stays small enough for a Float to
     // keep the fraction. It does not wrap, so a jump from page 19 to page 2 moves forward through
     // the wrap. The indicator maps the position into 0 until WindowedPageCount itself.
-    val position = remember { Animatable((pagerState.currentPage - WindowedInitialPage).toFloat()) }
-    val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
-    LaunchedEffect(pagerState, isDragged) {
-        if (isDragged) {
-            // While the user drags, the dots follow the finger.
-            snapshotFlow {
-                (pagerState.currentPage - WindowedInitialPage) + pagerState.currentPageOffsetFraction
-            }.collect { position.snapTo(it) }
-        } else {
-            // During animateScrollToPage the pager can skip pages, so the raw position can jump.
-            // Animate to the target page instead, with the duration and easing of the selectedPage
-            // overload of DotsIndicator.Default.
-            snapshotFlow { pagerState.targetPage }
-                .collectLatest { target ->
-                    position.animateTo(
-                        targetValue = (target - WindowedInitialPage).toFloat(),
-                        animationSpec = DotsIndicatorDefaults.PositionAnimationSpec,
-                    )
-                }
-        }
-    }
+    val position = rememberJumpAwarePosition(pagerState, originPage = WindowedInitialPage)
     ExamplePager(pagerState = pagerState, realPageCount = WindowedPageCount)
     VerticalSpacer(16.dp)
     // With more pages than maxVisibleDots, the indicator draws a window of maxVisibleDots dots.
@@ -355,6 +319,36 @@ private fun ColumnScope.DotsIndicatorWindowedExample() {
             text = "Forward $JumpStep pages",
         )
     }
+}
+
+/**
+ * The pager position in pages, counted from [originPage], for the position overload of
+ * DotsIndicator.Default. Unlike the raw pager position, it does not jump when animateScrollToPage
+ * skips pages.
+ */
+@Composable
+private fun rememberJumpAwarePosition(pagerState: PagerState, originPage: Int = 0): State<Float> {
+    val position = remember(pagerState, originPage) { Animatable((pagerState.currentPage - originPage).toFloat()) }
+    val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+    LaunchedEffect(pagerState, originPage, isDragged) {
+        if (isDragged) {
+            // While the user drags, the dots follow the finger.
+            snapshotFlow { (pagerState.currentPage - originPage) + pagerState.currentPageOffsetFraction }
+                .collect { position.snapTo(it) }
+        } else {
+            // During animateScrollToPage the pager can skip pages, so the raw position can jump.
+            // Animate to the target page instead, with the duration and easing of the selectedPage
+            // overload of DotsIndicator.Default.
+            snapshotFlow { pagerState.targetPage }
+                .collectLatest { target ->
+                    position.animateTo(
+                        targetValue = (target - originPage).toFloat(),
+                        animationSpec = DotsIndicatorDefaults.PositionAnimationSpec,
+                    )
+                }
+        }
+    }
+    return position.asState()
 }
 
 /**

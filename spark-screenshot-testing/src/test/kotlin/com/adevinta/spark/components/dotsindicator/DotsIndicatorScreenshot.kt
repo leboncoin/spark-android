@@ -120,7 +120,7 @@ internal class DotsIndicatorScreenshot {
 
 // The snapshot background is the surface colour, so a Surface indicator needs a contrasting container.
 @Composable
-private fun IntentContainer(intent: DotsIndicatorIntent, content: @Composable () -> Unit) {
+internal fun IntentContainer(intent: DotsIndicatorIntent, content: @Composable () -> Unit) {
     if (intent == DotsIndicatorIntent.Surface) {
         Box(
             modifier = Modifier

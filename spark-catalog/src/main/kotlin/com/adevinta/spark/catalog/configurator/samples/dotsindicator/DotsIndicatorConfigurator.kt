@@ -21,36 +21,33 @@
  */
 package com.adevinta.spark.catalog.configurator.samples.dotsindicator
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.adevinta.spark.SparkTheme
+import com.adevinta.spark.catalog.examples.samples.dotsindicator.DotsIndicatorContrastContainer
 import com.adevinta.spark.catalog.model.Configurator
 import com.adevinta.spark.catalog.ui.ButtonGroup
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SampleSourceUrl
 import com.adevinta.spark.components.dotsindicator.DotsIndicator
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorDefaults
-import com.adevinta.spark.components.dotsindicator.DotsIndicatorIntent
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorTokens
 import com.adevinta.spark.components.slider.Slider
 import com.adevinta.spark.components.slider.SliderIntent
 import com.adevinta.spark.components.spacer.VerticalSpacer
 import com.adevinta.spark.components.text.Text
 import com.adevinta.spark.components.toggles.SwitchLabelled
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.math.roundToInt
@@ -63,16 +60,14 @@ private const val MinPageCount = 1
 private const val MaxPageCount = 20
 
 private val IntervalSeconds = persistentListOf(1, 3, 5)
-private val IntervalOptions = IntervalSeconds.map { "$it s" }.toPersistentList()
 
 private val MaxVisibleDotsValues = persistentListOf(3, 5, 7)
-private val MaxVisibleDotsOptions = MaxVisibleDotsValues.map { "$it" }.toPersistentList()
 
 internal val DotsIndicatorConfigurator: Configurator = Configurator(
     id = "dots-indicator",
     name = "Dots indicator",
     description = "Dots indicator configuration",
-    sourceUrl = "$SampleSourceUrl/DotsIndicatorSamples.kt",
+    sourceUrl = "$SampleSourceUrl/dotsindicator/DotsIndicatorExamples.kt",
 ) { _, _ ->
     DotsIndicatorSample()
 }
@@ -90,12 +85,9 @@ private fun ColumnScope.DotsIndicatorSample() {
     var loop by rememberSaveable { mutableStateOf(DotsIndicatorDefaults.Loop) }
     var paused by rememberSaveable { mutableStateOf(false) }
 
-    val background = if (intent == DotsIndicatorIntent.Surface) SparkTheme.colors.support else Color.Transparent
-    Box(
-        modifier = Modifier
-            .align(Alignment.CenterHorizontally)
-            .background(color = background, shape = SparkTheme.shapes.small)
-            .padding(16.dp),
+    DotsIndicatorContrastContainer(
+        intent = intent,
+        modifier = Modifier.align(Alignment.CenterHorizontally),
     ) {
         if (automatic) {
             DotsIndicator.Auto(
@@ -160,12 +152,12 @@ private fun ColumnScope.DotsIndicatorSample() {
         onOptionSelect = { size = it },
     )
 
-    ButtonGroup(
-        modifier = Modifier.fillMaxWidth(),
+    IntButtonGroup(
         title = "Max visible dots",
-        selectedOption = MaxVisibleDotsOptions[MaxVisibleDotsValues.indexOf(maxVisibleDots)],
-        onOptionSelect = { maxVisibleDots = MaxVisibleDotsValues[MaxVisibleDotsOptions.indexOf(it)] },
-        options = MaxVisibleDotsOptions,
+        values = MaxVisibleDotsValues,
+        selected = maxVisibleDots,
+        onSelect = { maxVisibleDots = it },
+        label = { "$it" },
     )
 
     SwitchLabelled(
@@ -183,12 +175,12 @@ private fun ColumnScope.DotsIndicatorSample() {
     }
 
     if (automatic) {
-        ButtonGroup(
-            modifier = Modifier.fillMaxWidth(),
+        IntButtonGroup(
             title = "Interval",
-            selectedOption = IntervalOptions[IntervalSeconds.indexOf(intervalSeconds)],
-            onOptionSelect = { intervalSeconds = IntervalSeconds[IntervalOptions.indexOf(it)] },
-            options = IntervalOptions,
+            values = IntervalSeconds,
+            selected = intervalSeconds,
+            onSelect = { intervalSeconds = it },
+            label = { "$it s" },
         )
 
         ButtonGroup(
@@ -205,6 +197,30 @@ private fun ColumnScope.DotsIndicatorSample() {
             Text(text = "Paused")
         }
     }
+}
+
+/**
+ * A [ButtonGroup] over Int values. Each option label comes from [label], and a map from label to
+ * value replaces index lookups, so the two lists cannot fall out of step.
+ */
+@Composable
+private fun IntButtonGroup(
+    title: String,
+    values: ImmutableList<Int>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    label: (Int) -> String,
+    modifier: Modifier = Modifier,
+) {
+    val valuesByLabel = remember(values, label) { values.associateBy(label) }
+    val options = remember(valuesByLabel) { valuesByLabel.keys.toPersistentList() }
+    ButtonGroup(
+        modifier = modifier.fillMaxWidth(),
+        title = title,
+        selectedOption = label(selected),
+        onOptionSelect = { onSelect(valuesByLabel.getValue(it)) },
+        options = options,
+    )
 }
 
 @Preview

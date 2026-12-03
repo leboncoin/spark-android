@@ -58,11 +58,11 @@ import kotlin.math.roundToInt
 internal fun SparkDotsIndicator(
     pageCount: Int,
     position: () -> Float,
+    intent: DotsIndicatorIntent,
+    size: DotsIndicatorSize,
+    maxVisibleDots: Int,
+    enabled: Boolean,
     modifier: Modifier = Modifier,
-    intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
-    size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
-    maxVisibleDots: Int = DotsIndicatorTokens.DefaultMaxVisibleDots,
-    enabled: Boolean = true,
 ) {
     requireValidMaxVisibleDots(maxVisibleDots)
     val activeColor = intent.color()

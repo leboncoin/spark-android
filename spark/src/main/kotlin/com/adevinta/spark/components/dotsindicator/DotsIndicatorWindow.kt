@@ -36,6 +36,18 @@ internal fun requireValidMaxVisibleDots(maxVisibleDots: Int) {
 }
 
 /**
+ * The progress through the wrap segment `(pageCount - 1, pageCount)` at which the window start
+ * jumps from the end window to the start window, and every dot has faded to 0.
+ */
+private const val WrapMidpoint = 0.5f
+
+/**
+ * Returns how far [position] is past the last page, toward the wrap back to page 0. The value is
+ * in `(0, 1)` inside the wrap segment `(pageCount - 1, pageCount)` and 0 or less before it.
+ */
+private fun dotsIndicatorWrapProgress(position: Float, pageCount: Int): Float = position - (pageCount - 1)
+
+/**
  * Returns the index of the first page in the window of [maxVisibleDots] slots, as a fraction while
  * the window slides.
  *
@@ -55,8 +67,8 @@ internal fun requireValidMaxVisibleDots(maxVisibleDots: Int) {
 internal fun dotsIndicatorWindowStart(position: Float, pageCount: Int, maxVisibleDots: Int): Float {
     if (pageCount <= maxVisibleDots) return 0f
     val lastStart = (pageCount - maxVisibleDots).toFloat()
-    val wrapProgress = position - (pageCount - 1)
-    if (wrapProgress > 0f) return if (wrapProgress < 0.5f) lastStart else 0f
+    val wrapProgress = dotsIndicatorWrapProgress(position = position, pageCount = pageCount)
+    if (wrapProgress > 0f) return if (wrapProgress < WrapMidpoint) lastStart else 0f
     return (position - (maxVisibleDots - 1) / 2).coerceIn(0f, lastStart)
 }
 
@@ -98,7 +110,7 @@ internal fun dotsIndicatorDotScale(index: Int, position: Float, pageCount: Int, 
         slot <= lastSlot -> lerp(1f, endEdgeScale, slot - (lastSlot - 1f))
         else -> lerp(endEdgeScale, 0f, slot - lastSlot)
     }
-    val wrapProgress = (position - (pageCount - 1)).coerceIn(0f, 1f)
-    val wrapFade = if (wrapProgress < 0.5f) 1f - 2f * wrapProgress else 2f * wrapProgress - 1f
+    val wrapProgress = dotsIndicatorWrapProgress(position = position, pageCount = pageCount).coerceIn(0f, 1f)
+    val wrapFade = if (wrapProgress < WrapMidpoint) 1f - 2f * wrapProgress else 2f * wrapProgress - 1f
     return scale * wrapFade
 }

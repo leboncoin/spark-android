@@ -29,41 +29,62 @@ class DotsIndicatorLoopTest {
 
     @Test
     fun restart_goes_forward_then_back_to_the_first_page() {
-        assertEquals(listOf(1, 2, 0, 1), sequence(DotsIndicatorLoop.Restart, steps = 4))
+        assertEquals(listOf(1, 2, 0, 1), sequence(loop = DotsIndicatorLoop.Restart, steps = 4))
     }
 
     @Test
     fun reverse_turns_at_both_ends() {
-        assertEquals(listOf(1, 2, 1, 0, 1, 2), sequence(DotsIndicatorLoop.Reverse, steps = 6))
+        assertEquals(listOf(1, 2, 1, 0, 1, 2), sequence(loop = DotsIndicatorLoop.Reverse, steps = 6))
     }
 
     @Test
     fun stop_ends_on_the_last_page() {
-        assertEquals(listOf(1, 2), sequence(DotsIndicatorLoop.Stop, steps = 5))
+        assertEquals(listOf(1, 2), sequence(loop = DotsIndicatorLoop.Stop, steps = 5))
     }
 
     @Test
     fun reverse_on_the_last_page_goes_backward() {
-        assertEquals(AutoStep(page = 1, forward = false), nextAutoStep(2, 3, DotsIndicatorLoop.Reverse, true))
+        assertEquals(
+            expected = AutoStep(page = 1, forward = false),
+            actual = nextAutoStep(selectedPage = 2, pageCount = 3, loop = DotsIndicatorLoop.Reverse, forward = true),
+        )
     }
 
     @Test
     fun reverse_on_the_first_page_going_backward_goes_forward() {
-        assertEquals(AutoStep(page = 1, forward = true), nextAutoStep(0, 3, DotsIndicatorLoop.Reverse, false))
+        assertEquals(
+            expected = AutoStep(page = 1, forward = true),
+            actual = nextAutoStep(selectedPage = 0, pageCount = 3, loop = DotsIndicatorLoop.Reverse, forward = false),
+        )
     }
 
     @Test
     fun page_above_the_range_is_clamped_to_the_last_page() {
-        assertEquals(AutoStep(page = 0, forward = true), nextAutoStep(10, 3, DotsIndicatorLoop.Restart, true))
-        assertNull(nextAutoStep(10, 3, DotsIndicatorLoop.Stop, true))
-        assertEquals(AutoStep(page = 1, forward = false), nextAutoStep(10, 3, DotsIndicatorLoop.Reverse, true))
+        assertEquals(
+            expected = AutoStep(page = 0, forward = true),
+            actual = nextAutoStep(selectedPage = 10, pageCount = 3, loop = DotsIndicatorLoop.Restart, forward = true),
+        )
+        assertNull(nextAutoStep(selectedPage = 10, pageCount = 3, loop = DotsIndicatorLoop.Stop, forward = true))
+        assertEquals(
+            expected = AutoStep(page = 1, forward = false),
+            actual = nextAutoStep(selectedPage = 10, pageCount = 3, loop = DotsIndicatorLoop.Reverse, forward = true),
+        )
     }
 
     @Test
     fun page_below_the_range_is_clamped_to_the_first_page() {
-        assertEquals(AutoStep(page = 1, forward = true), nextAutoStep(-5, 3, DotsIndicatorLoop.Restart, true))
-        assertEquals(AutoStep(page = 1, forward = true), nextAutoStep(-5, 3, DotsIndicatorLoop.Stop, true))
-        assertEquals(AutoStep(page = 1, forward = true), nextAutoStep(-5, 3, DotsIndicatorLoop.Reverse, false))
+        assertEquals(
+            expected = AutoStep(page = 1, forward = true),
+            actual = nextAutoStep(selectedPage = -5, pageCount = 3, loop = DotsIndicatorLoop.Restart, forward = true),
+        )
+        assertEquals(
+            expected = AutoStep(page = 1, forward = true),
+            actual = nextAutoStep(selectedPage = -5, pageCount = 3, loop = DotsIndicatorLoop.Stop, forward = true),
+        )
+        assertEquals(
+            expected = AutoStep(page = 1, forward = true),
+            actual = nextAutoStep(selectedPage = -5, pageCount = 3, loop = DotsIndicatorLoop.Reverse, forward = false),
+        )
     }
 
     @Test
@@ -71,7 +92,10 @@ class DotsIndicatorLoopTest {
         DotsIndicatorLoop.entries.forEach { loop ->
             listOf(0, 1).forEach { pageCount ->
                 listOf(true, false).forEach { forward ->
-                    assertNull(nextAutoStep(0, pageCount, loop, forward), "$loop with $pageCount pages")
+                    assertNull(
+                        actual = nextAutoStep(selectedPage = 0, pageCount = pageCount, loop = loop, forward = forward),
+                        message = "$loop with $pageCount pages",
+                    )
                 }
             }
         }
@@ -83,7 +107,7 @@ class DotsIndicatorLoopTest {
         var page = 0
         var forward = true
         repeat(steps) {
-            val step = nextAutoStep(page, 3, loop, forward) ?: return pages
+            val step = nextAutoStep(selectedPage = page, pageCount = 3, loop = loop, forward = forward) ?: return pages
             pages += step.page
             page = step.page
             forward = step.forward

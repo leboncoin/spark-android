@@ -21,8 +21,6 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -30,19 +28,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
-import com.adevinta.spark.PreviewTheme
-import com.adevinta.spark.tokens.dim2
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,8 +60,7 @@ class AutoDotsIndicatorTest {
     private var touchExplorationEnabled by mutableStateOf(false)
     private val calls = mutableListOf<Int>()
 
-    private var activeColor = Color.Unspecified
-    private var inactiveColor = Color.Unspecified
+    private val colors = ReferenceColors()
 
     @Test
     fun calls_once_with_the_next_page_when_the_interval_ends() {
@@ -259,10 +249,7 @@ class AutoDotsIndicatorTest {
         // Without this, idling runs the delay and a looping timer never becomes idle.
         composeTestRule.mainClock.autoAdvance = false
         composeTestRule.setContent {
-            PreviewTheme {
-                val intentColor = DotsIndicatorIntent.Support.color()
-                activeColor = intentColor.compositeOver(Background)
-                inactiveColor = intentColor.dim2.compositeOver(Background)
+            DotsIndicatorTestContent(colors) {
                 val content = @Composable {
                     AutoDotsIndicator(
                         pageCount = PageCount,
@@ -280,12 +267,10 @@ class AutoDotsIndicatorTest {
                         enabled = enabled,
                     )
                 }
-                Box(modifier = Modifier.background(Background)) {
-                    if (lifecycleOwner != null) {
-                        CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner, content = content)
-                    } else {
-                        content()
-                    }
+                if (lifecycleOwner != null) {
+                    CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner, content = content)
+                } else {
+                    content()
                 }
             }
         }
@@ -311,40 +296,13 @@ class AutoDotsIndicatorTest {
     /** Returns the width in pixels of each dot on the centre row, from left to right. */
     private fun dotWidths(): List<Int> {
         composeTestRule.mainClock.advanceTimeByFrame()
-        val pixels = composeTestRule.onNodeWithTag(IndicatorTag).captureToImage().toPixelMap()
-        val widths = mutableListOf<Int>()
-        var run = 0
-        for (x in 0 until pixels.width) {
-            if (isBackground(pixels[x, pixels.height / 2])) {
-                if (run > 0) widths += run
-                run = 0
-            } else {
-                run++
-            }
-        }
-        if (run > 0) widths += run
-        return widths
+        return composeTestRule.capture().dots(colors).map { it.length }
     }
 
-    /** Returns whether [color] is nearer to the background than to both dot colours. */
-    private fun isBackground(color: Color): Boolean {
-        val toBackground = distance(Background, color)
-        return toBackground < distance(activeColor, color) && toBackground < distance(inactiveColor, color)
-    }
-
-    private fun distance(a: Color, b: Color): Float {
-        val red = a.red - b.red
-        val green = a.green - b.green
-        val blue = a.blue - b.blue
-        return red * red + green * green + blue * blue
-    }
-
-    private fun Dp.toPx(): Int = with(composeTestRule.density) { roundToPx() }
+    private fun Dp.toPx(): Int = composeTestRule.toPx(this)
 
     private companion object {
         const val PageCount = 3
-        const val IndicatorTag = "AutoDotsIndicator"
-        val Background = Color.White
         val Frame = 16.milliseconds
 
         // A whole number of frames, because the test clock advances by whole frames.

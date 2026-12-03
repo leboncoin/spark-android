@@ -31,7 +31,9 @@ class DotsIndicatorGeometryTest {
 
     private val pageCount = 5
     private val dotSize = 8f
-    private val gap = 8f
+
+    // The gap differs from the dot size, so that a layout that swaps them fails.
+    private val gap = 4f
     private val activeColor = Color(0xFF4F4F4F)
     private val inactiveColor = activeColor.copy(alpha = 0.32f)
     private val halfwayColor = lerp(inactiveColor, activeColor, 0.5f)
@@ -68,7 +70,7 @@ class DotsIndicatorGeometryTest {
         assertEquals(0f, dots.first().left)
         assertEquals(totalWidth, dots.last().left + dots.last().width)
         dots.zipWithNext { previous, next ->
-            assertEquals(dotSize, next.left - (previous.left + previous.width))
+            assertEquals(gap, next.left - (previous.left + previous.width))
         }
     }
 

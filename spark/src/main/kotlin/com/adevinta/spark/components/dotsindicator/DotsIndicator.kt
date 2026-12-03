@@ -188,11 +188,11 @@ public object DotsIndicator {
         SparkDotsIndicator(
             pageCount = pageCount,
             position = position,
-            modifier = modifier,
             intent = intent,
             size = size,
             maxVisibleDots = maxVisibleDots,
             enabled = enabled,
+            modifier = modifier,
         )
     }
 

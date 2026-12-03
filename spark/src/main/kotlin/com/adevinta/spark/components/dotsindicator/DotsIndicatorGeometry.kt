@@ -66,10 +66,19 @@ internal fun dotsIndicatorDotWidth(dotSize: Float, progress: Float): Float =
     lerp(dotSize, ActiveDotWidthRatio * dotSize, progress)
 
 /**
+ * Maps [position] into `0 until pageCount` with a floor modulo, and treats a position that is not
+ * finite as 0.
+ */
+internal fun wrapDotsIndicatorPosition(position: Float, pageCount: Int): Float =
+    // NaN.mod(n) is NaN, so check isFinite before the modulo.
+    if (position.isFinite()) position.mod(pageCount.toFloat()) else 0f
+
+/**
  * Calls [block] once for each dot, in index order, with the geometry and the colour of the dot.
  *
- * This function is the single source of the per-dot geometry. The draw phase calls it on every
- * frame, so it is inline and allocates no object per dot.
+ * This function is [forEachVisibleDot] with a window that holds every dot, so each dot is
+ * [dotSize] high. The draw phase calls it on every frame, so it is inline and allocates no object
+ * per dot.
  *
  * Every dot is [dotSize] high and has a corner radius of half [dotSize]. Only the width and the
  * colour change with [position]. The function maps [position] into `0 until pageCount` with a
@@ -98,21 +107,17 @@ internal inline fun forEachDot(
     isRtl: Boolean,
     block: (index: Int, left: Float, width: Float, color: Color) -> Unit,
 ) {
-    if (pageCount <= 0) return
-    // NaN.mod(n) is NaN, so check isFinite before the modulo.
-    val wrappedPosition = if (position.isFinite()) position.mod(pageCount.toFloat()) else 0f
-    val totalWidth = dotsIndicatorWidth(pageCount = pageCount, dotSize = dotSize, gap = gap)
-    var ltrLeft = 0f
-    for (index in 0 until pageCount) {
-        val progress = dotsIndicatorDotProgress(
-            position = wrappedPosition,
-            index = index,
-            pageCount = pageCount,
-        )
-        val width = dotsIndicatorDotWidth(dotSize = dotSize, progress = progress)
-        val left = if (isRtl) totalWidth - ltrLeft - width else ltrLeft
-        block(index, left, width, lerp(inactiveColor, activeColor, progress))
-        ltrLeft += width + gap
+    forEachVisibleDot(
+        pageCount = pageCount,
+        maxVisibleDots = pageCount,
+        position = position,
+        dotSize = dotSize,
+        gap = gap,
+        activeColor = activeColor,
+        inactiveColor = inactiveColor,
+        isRtl = isRtl,
+    ) { index, left, _, width, _, color ->
+        block(index, left, width, color)
     }
 }
 
@@ -120,16 +125,17 @@ internal inline fun forEachDot(
  * Calls [block] once for each visible dot, in index order, with the bounds and the colour of the
  * dot. The draw phase calls it on every frame, so it is inline and allocates no object per dot.
  *
- * When [pageCount] is [maxVisibleDots] or less, it draws every dot as [forEachDot] does, at the
- * full [dotSize] height.
+ * This function is the single source of the per-dot geometry. The total width is
+ * [dotsIndicatorWidth] of `min(pageCount, maxVisibleDots)` dots. The function maps [position] into
+ * `0 until pageCount` with [wrapDotsIndicatorPosition]. Each slot has the width of
+ * [dotsIndicatorDotWidth] and the colour of [dotsIndicatorDotProgress]. It calls [block] for no
+ * dot when [pageCount] is 0 or less.
  *
- * Otherwise, only a window of [maxVisibleDots] slots is visible, and the total width is
- * [dotsIndicatorWidth] of [maxVisibleDots] dots. The function maps [position] into
- * `0 until pageCount` with a floor modulo, and takes the window start from
- * [dotsIndicatorWindowStart]. It calls [block] for the dots in the window and for the dot that
- * enters or leaves it. Each slot has the width of [forEachDot], so the active width rule and the
- * colour interpolation do not change. [dotsIndicatorDotScale] scales the width and the height of
- * each dot, centred in its slot. A dot with a scale of 0 is not drawn.
+ * When [pageCount] is [maxVisibleDots] or less, every dot is visible at the full [dotSize] height.
+ * Otherwise, only a window of [maxVisibleDots] slots is visible. The function takes the window
+ * start from [dotsIndicatorWindowStart], and calls [block] for the dots in the window and for the
+ * dot that enters or leaves it. [dotsIndicatorDotScale] scales the width and the height of each
+ * dot, centred in its slot. A dot with a scale of 0 is not drawn.
  *
  * The function keeps every dot inside `0..totalWidth`. A dot that enters or leaves the window
  * stays at the edge while it grows or shrinks, so the [androidx.compose.foundation.Canvas] needs
@@ -138,7 +144,8 @@ internal inline fun forEachDot(
  * When [isRtl] is true, the x axis is mirrored, so dot 0 sits at the right edge.
  *
  * @param pageCount the number of pages.
- * @param maxVisibleDots the number of slots in the window, an odd number of at least 3.
+ * @param maxVisibleDots the number of slots in the window. When [pageCount] is larger, it must be
+ * an odd number of at least 3.
  * @param position the integer part is the selected page and the fraction is the progress toward
  * the next page.
  * @param dotSize the height of an unscaled dot and the width of an unscaled inactive dot, in pixels.
@@ -160,23 +167,9 @@ internal inline fun forEachVisibleDot(
     isRtl: Boolean,
     block: (index: Int, left: Float, top: Float, width: Float, height: Float, color: Color) -> Unit,
 ) {
-    if (pageCount <= maxVisibleDots) {
-        forEachDot(
-            pageCount = pageCount,
-            position = position,
-            dotSize = dotSize,
-            gap = gap,
-            activeColor = activeColor,
-            inactiveColor = inactiveColor,
-            isRtl = isRtl,
-        ) { index, left, width, color ->
-            block(index, left, 0f, width, dotSize, color)
-        }
-        return
-    }
-    // NaN.mod(n) is NaN, so check isFinite before the modulo.
-    val wrappedPosition = if (position.isFinite()) position.mod(pageCount.toFloat()) else 0f
-    val totalWidth = dotsIndicatorWidth(pageCount = maxVisibleDots, dotSize = dotSize, gap = gap)
+    if (pageCount <= 0) return
+    val wrappedPosition = wrapDotsIndicatorPosition(position = position, pageCount = pageCount)
+    val totalWidth = dotsIndicatorWidth(pageCount = min(pageCount, maxVisibleDots), dotSize = dotSize, gap = gap)
     val windowStart = dotsIndicatorWindowStart(
         position = wrappedPosition,
         pageCount = pageCount,
