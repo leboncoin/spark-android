@@ -19,6 +19,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+@file:Suppress("DEPRECATION") // TODO: migrate to OutputTransformation
+
 package com.adevinta.spark.components.textfields
 
 import androidx.compose.animation.animateColorAsState
