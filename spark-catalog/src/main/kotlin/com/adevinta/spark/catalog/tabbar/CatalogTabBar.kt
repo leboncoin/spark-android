@@ -44,8 +44,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.capitalize
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.adevinta.spark.SparkTheme
@@ -140,7 +140,7 @@ private fun CatalogTab(
     ) {
         Text(
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp),
-            text = title.capitalize(Locale.current),
+            text = title.capitalize(LocalLocale.current),
             style = SparkTheme.typography.body2,
         )
     }
