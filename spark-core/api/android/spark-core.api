@@ -39,12 +39,6 @@ public final class com/adevinta/spark/SparkThemeKt {
 	public static final fun getLocalSparkFeatureFlag ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
-public final class com/adevinta/spark/components/icons/ComposableSingletons$IconKt {
-	public static final field INSTANCE Lcom/adevinta/spark/components/icons/ComposableSingletons$IconKt;
-	public fun <init> ()V
-	public final fun getLambda$152704438$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function3;
-}
-
 public final class com/adevinta/spark/components/icons/IconDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/adevinta/spark/components/icons/IconDefaults;
@@ -215,47 +209,6 @@ public final class com/adevinta/spark/tokens/Color_androidKt {
 	public static final fun contrastLevel (Landroid/content/Context;Lkotlin/jvm/functions/Function0;)F
 	public static synthetic fun contrastLevel$default (Landroid/content/Context;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)F
 	public static final fun isContrastLevelAvailable ()Z
-}
-
-public final class com/adevinta/spark/tokens/ComposableSingletons$ColorKt {
-	public static final field INSTANCE Lcom/adevinta/spark/tokens/ComposableSingletons$ColorKt;
-	public fun <init> ()V
-	public final fun getLambda$-1070065630$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function3;
-}
-
-public final class com/adevinta/spark/tokens/ComposableSingletons$ContentColorKt {
-	public static final field INSTANCE Lcom/adevinta/spark/tokens/ComposableSingletons$ContentColorKt;
-	public fun <init> ()V
-	public final fun getLambda$-608935429$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$1249461797$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$1521898084$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$1641489384$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$1747500420$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$432152936$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$539368655$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$585672$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$704589223$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$977025510$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function2;
-}
-
-public final class com/adevinta/spark/tokens/ComposableSingletons$LayoutKt {
-	public static final field INSTANCE Lcom/adevinta/spark/tokens/ComposableSingletons$LayoutKt;
-	public fun <init> ()V
-	public final fun getLambda$-1502103661$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$-2064979842$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$248881771$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function2;
-}
-
-public final class com/adevinta/spark/tokens/ComposableSingletons$ShapeKt {
-	public static final field INSTANCE Lcom/adevinta/spark/tokens/ComposableSingletons$ShapeKt;
-	public fun <init> ()V
-	public final fun getLambda$-1972133722$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function3;
-}
-
-public final class com/adevinta/spark/tokens/ComposableSingletons$TypeKt {
-	public static final field INSTANCE Lcom/adevinta/spark/tokens/ComposableSingletons$TypeKt;
-	public fun <init> ()V
-	public final fun getLambda$519555761$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class com/adevinta/spark/tokens/ContentColorKt {
@@ -498,12 +451,6 @@ public final class com/adevinta/spark/tools/NoOpSparkExceptionHandler : com/adev
 
 public abstract interface class com/adevinta/spark/tools/SparkExceptionHandler {
 	public abstract fun handleException (Ljava/lang/Throwable;)V
-}
-
-public final class com/adevinta/spark/tools/modifiers/ComposableSingletons$DrawingsKt {
-	public static final field INSTANCE Lcom/adevinta/spark/tools/modifiers/ComposableSingletons$DrawingsKt;
-	public fun <init> ()V
-	public final fun getLambda$-624738601$com_adevinta_spark_spark_core ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class com/adevinta/spark/tools/modifiers/ConditionsKt {
