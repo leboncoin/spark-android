@@ -28,14 +28,10 @@ import com.adevinta.spark.ExperimentalSparkApi
 import com.adevinta.spark.SparkTheme
 
 /**
- * Component tokens for [DotsIndicator]. It is the single source of the design values, so the
- * component reads them from one place instead of inlining them at every call site.
+ * Component tokens for [DotsIndicator].
  *
- * The tokens are the colours, the active width ratio, the animation duration and the disabled
- * alpha. The dot sizes and the gaps are in [DotsIndicatorSize], from the Figma node `16790-33522`
- * (Spark Design System, Dots indicator component set). [DotsIndicatorIntent] reads [SupportColor]
- * and [SurfaceColor], and the inactive dots use [inactiveColor]. The corner radius is not a token.
- * The drawing computes it as half the dot size.
+ * The dot sizes and the gaps are in [DotsIndicatorSize]. The corner radius is not a token. The
+ * drawing computes it as half the height of each drawn dot.
  */
 @ExperimentalSparkApi
 public object DotsIndicatorTokens {
@@ -43,13 +39,13 @@ public object DotsIndicatorTokens {
     /** The width of the active dot, as a multiple of [DotsIndicatorSize.dotSize]. */
     public const val ActiveDotWidthRatio: Float = 4f
 
-    /** The colour of the active dot of [DotsIndicatorIntent.Support], the theme support colour. */
+    /** The colour of the active dot of [DotsIndicatorIntent.Support]. */
     public val SupportColor: Color
         @Composable
         @ReadOnlyComposable
         get() = SparkTheme.colors.support
 
-    /** The colour of the active dot of [DotsIndicatorIntent.Surface], the theme surface colour. */
+    /** The colour of the active dot of [DotsIndicatorIntent.Surface]. */
     public val SurfaceColor: Color
         @Composable
         @ReadOnlyComposable
@@ -64,8 +60,22 @@ public object DotsIndicatorTokens {
     @ReadOnlyComposable
     public fun inactiveColor(activeColor: Color): Color = activeColor.copy(alpha = SparkTheme.colors.dim2)
 
-    /** The duration of the animation that moves the active dot to a new page, in milliseconds. */
+    /** The duration of the animation that moves the active dot to a new page. */
     public const val PositionAnimationDurationMillis: Int = 250
+
+    /**
+     * The scale of the dot in an outer slot of the window when pages are hidden beyond it, as a
+     * multiple of [DotsIndicatorSize.dotSize]. A smaller outer dot shows that more pages continue
+     * on that side.
+     */
+    public const val EdgeDotScale: Float = 0.5f
+
+    /**
+     * The design number of dots that the indicator shows at once. Beyond this page count, the
+     * dots slide inside a window. The value is odd, so that the selected dot can sit in the centre
+     * slot. The public default is [DotsIndicatorDefaults.MaxVisibleDots].
+     */
+    public const val DefaultMaxVisibleDots: Int = 5
 
     /**
      * The alpha that a disabled indicator applies to all its dots. It is the disabled emphasis of

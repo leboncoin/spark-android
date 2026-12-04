@@ -22,14 +22,10 @@
 
 package com.adevinta.spark.components.dotsindicator
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.adevinta.spark.DefaultTestDevices
 import com.adevinta.spark.SparkTheme
@@ -49,6 +45,11 @@ internal class DotsIndicatorDocumentationScreenshots {
     )
 
     @Test
+    fun default() = paparazzi.sparkDocSnapshot {
+        DotsIndicator.Default(pageCount = 5, selectedPage = 1)
+    }
+
+    @Test
     fun sizes() = paparazzi.sparkDocSnapshot {
         Rows {
             DotsIndicatorSize.entries.forEach { size ->
@@ -61,37 +62,33 @@ internal class DotsIndicatorDocumentationScreenshots {
 
     @Test
     fun intents() = paparazzi.sparkDocSnapshot {
+        IntentRows(enabled = true)
+    }
+
+    @Test
+    fun disabled() = paparazzi.sparkDocSnapshot {
+        IntentRows(enabled = false)
+    }
+
+    @Test
+    fun windowed() = paparazzi.sparkDocSnapshot {
         Rows {
-            LabelledRow(label = DotsIndicatorIntent.Support.name) {
-                DotsIndicator.Default(pageCount = 5, selectedPage = 1, intent = DotsIndicatorIntent.Support)
-            }
-            LabelledRow(label = DotsIndicatorIntent.Surface.name) {
-                SurfaceContainer {
-                    DotsIndicator.Default(pageCount = 5, selectedPage = 1, intent = DotsIndicatorIntent.Surface)
+            listOf("Start" to 0, "Middle" to 10, "End" to 19).forEach { (label, page) ->
+                LabelledRow(label = "$label (page ${page + 1} of 20)") {
+                    DotsIndicator.Default(pageCount = 20, selectedPage = page)
                 }
             }
         }
     }
 
-    @Test
-    fun disabled() = paparazzi.sparkDocSnapshot {
+    @Composable
+    private fun IntentRows(enabled: Boolean) {
         Rows {
-            LabelledRow(label = DotsIndicatorIntent.Support.name) {
-                DotsIndicator.Default(
-                    pageCount = 5,
-                    selectedPage = 1,
-                    intent = DotsIndicatorIntent.Support,
-                    enabled = false,
-                )
-            }
-            LabelledRow(label = DotsIndicatorIntent.Surface.name) {
-                SurfaceContainer {
-                    DotsIndicator.Default(
-                        pageCount = 5,
-                        selectedPage = 1,
-                        intent = DotsIndicatorIntent.Surface,
-                        enabled = false,
-                    )
+            DotsIndicatorIntent.entries.forEach { intent ->
+                LabelledRow(label = intent.name) {
+                    IntentContainer(intent) {
+                        DotsIndicator.Default(pageCount = 5, selectedPage = 1, intent = intent, enabled = enabled)
+                    }
                 }
             }
         }
@@ -115,17 +112,6 @@ internal class DotsIndicatorDocumentationScreenshots {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(text = label, style = SparkTheme.typography.caption)
-            content()
-        }
-    }
-
-    @Composable
-    private fun SurfaceContainer(content: @Composable () -> Unit) {
-        Box(
-            modifier = Modifier
-                .background(color = SparkTheme.colors.support, shape = SparkTheme.shapes.small)
-                .padding(16.dp),
-        ) {
             content()
         }
     }

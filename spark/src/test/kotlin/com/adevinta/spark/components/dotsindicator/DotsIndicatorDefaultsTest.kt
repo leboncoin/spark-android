@@ -56,6 +56,13 @@ class DotsIndicatorDefaultsTest {
     }
 
     @Test
+    fun max_visible_dots_is_the_token_value_of_five() {
+        assertEquals(5, DotsIndicatorDefaults.MaxVisibleDots)
+        assertEquals(DotsIndicatorTokens.DefaultMaxVisibleDots, DotsIndicatorDefaults.MaxVisibleDots)
+        requireValidMaxVisibleDots(DotsIndicatorDefaults.MaxVisibleDots)
+    }
+
+    @Test
     fun position_animation_spec_is_a_tween_of_the_token_duration() {
         val spec = assertIs<TweenSpec<Float>>(DotsIndicatorDefaults.PositionAnimationSpec)
         assertEquals(DotsIndicatorTokens.PositionAnimationDurationMillis, spec.durationMillis)

@@ -26,14 +26,18 @@ import androidx.compose.ui.unit.dp
 import com.adevinta.spark.ExperimentalSparkApi
 
 /**
- * Size of the dots indicator. It sets the size of every dot and the gap between two dots.
+ * Size of the dots indicator.
  *
- * @property dotSize the height of every dot and the width of an inactive dot.
- * @property gap the space between two dots.
+ * ![Dots indicator sizes](https://leboncoin.github.io/spark-android/images/com.adevinta.spark.components.dotsindicator_DotsIndicatorDocumentationScreenshots_sizes.png)
+ *
+ * @property dotSize the height of an unscaled dot and the width of an unscaled inactive dot.
  */
 @ExperimentalSparkApi
 public enum class DotsIndicatorSize(public val dotSize: Dp, public val gap: Dp) {
     Small(4.dp, 4.dp),
+
+    /** The default size. */
     Medium(8.dp, 8.dp),
+
     Large(16.dp, 16.dp),
 }

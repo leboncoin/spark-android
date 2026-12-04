@@ -21,8 +21,8 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import com.adevinta.spark.ExperimentalSparkApi
 
@@ -38,20 +38,32 @@ public object DotsIndicatorDefaults {
     /** The default [DotsIndicatorSize] of every [DotsIndicator] variant. */
     public val Size: DotsIndicatorSize = DotsIndicatorSize.Medium
 
-    /**
-     * The default [DotsIndicatorLoop] of [DotsIndicator.Auto]. It stops the timer on the last page.
-     */
+    /** The default [DotsIndicatorLoop] of [DotsIndicator.Auto]. */
     public val Loop: DotsIndicatorLoop = DotsIndicatorLoop.Stop
 
     /**
-     * [AnimationSpec] that the indicator uses when the selected page changes. It lasts
-     * [DotsIndicatorTokens.PositionAnimationDurationMillis] with [FastOutSlowInEasing].
+     * The default `maxVisibleDots` of every [DotsIndicator] variant, that is the number of dots in
+     * the window. It is an odd number of at least 3.
+     */
+    public val MaxVisibleDots: Int = DotsIndicatorTokens.DefaultMaxVisibleDots
+
+    /**
+     * The default `animationSpec` of [DotsIndicator.Default] with a `selectedPage` index and of
+     * [DotsIndicator.Auto]. It animates the position when the selected page changes. It does not
+     * overshoot.
+     *
+     * A custom spec must be a [FiniteAnimationSpec], so the type rejects `infiniteRepeatable`.
      *
      * Use it when you animate the position yourself and pass it to the overload of
      * [DotsIndicator.Default] that takes a `position` lambda, for example for a programmatic jump
-     * to a page. The dots then move as they do with a `selectedPage` index.
+     * to a page. The duration and the easing then match a `selectedPage` index.
+     *
+     * The overload with a `selectedPage` index wraps across the end of the row by itself when the
+     * indicator is windowed. A `position` caller gets the same fade by passing the unwrapped
+     * position, such as `pageCount` for page 0, because the indicator applies the floor modulo in
+     * the draw phase.
      */
-    public val PositionAnimationSpec: AnimationSpec<Float> = tween(
+    public val PositionAnimationSpec: FiniteAnimationSpec<Float> = tween(
         durationMillis = DotsIndicatorTokens.PositionAnimationDurationMillis,
         easing = FastOutSlowInEasing,
     )

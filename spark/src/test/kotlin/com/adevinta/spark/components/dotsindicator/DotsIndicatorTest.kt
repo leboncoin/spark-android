@@ -21,32 +21,18 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PixelMap
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
-import com.adevinta.spark.PreviewTheme
-import com.adevinta.spark.tokens.dim2
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -57,16 +43,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowPixelCopy
 
+/**
+ * Compose tests of [DotsIndicator.Default] with 5 pages, which is no more than the default
+ * `maxVisibleDots`, so every dot is visible. The tests measure the pixels of a capture, see
+ * `DotsIndicatorPixels.kt`. At xhdpi, a Medium dot is 16 px and the active dot is 64 px.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(
-    instrumentedPackages = [
-        "androidx.loader.content",
-    ],
-    shadows = [ShadowPixelCopy::class],
-    sdk = [36],
-    qualifiers = "xhdpi",
-)
+@Config(shadows = [ShadowPixelCopy::class], sdk = [36], qualifiers = "xhdpi")
 class DotsIndicatorTest {
 
     @get:Rule
@@ -75,8 +59,7 @@ class DotsIndicatorTest {
     private var size by mutableStateOf(DotsIndicatorSize.Medium)
     private var selectedPage by mutableIntStateOf(0)
 
-    private var activeColor = Color.Unspecified
-    private var inactiveColor = Color.Unspecified
+    private val colors = ReferenceColors()
 
     @Test
     fun indicator_and_dots_have_the_size_of_each_size() {
@@ -88,12 +71,12 @@ class DotsIndicatorTest {
 
             val dot = dotsSize.dotSize
             val bounds = composeTestRule.onNodeWithTag(IndicatorTag).getBoundsInRoot()
-            assertEquals("$dotsSize width", expectedWidth(dot).value, bounds.width.value, Delta)
+            assertEquals("$dotsSize width", expectedWidth(dotsSize), bounds.width.value, Delta)
             assertEquals("$dotsSize height", dot.value, bounds.height.value, Delta)
 
-            val pixels = capture()
+            val pixels = composeTestRule.capture()
             val dotPx = dot.toPx()
-            val dots = pixels.centreRow().filter { it.kind != Kind.Background }
+            val dots = pixels.dots(colors)
             assertEquals("$dotsSize dot count", PageCount, dots.size)
             assertEquals("$dotsSize active dot", Run(Kind.Active, 0, 4 * dotPx), dots.first())
             dots.drop(1).forEach { run ->
@@ -103,12 +86,12 @@ class DotsIndicatorTest {
             assertEquals(
                 "$dotsSize active dot height",
                 listOf(Run(Kind.Active, 0, dotPx)),
-                pixels.column(dots.first().centre),
+                pixels.column(dots.first().centre, colors),
             )
             assertEquals(
                 "$dotsSize inactive dot height",
                 listOf(Run(Kind.Inactive, 0, dotPx)),
-                pixels.column(dots[1].centre),
+                pixels.column(dots[1].centre, colors),
             )
         }
     }
@@ -116,52 +99,33 @@ class DotsIndicatorTest {
     @Test
     fun selected_dot_reaches_the_active_width_when_the_animation_ends() {
         setIndicator()
-        composeTestRule.mainClock.autoAdvance = false
         val dotPx = size.dotSize.toPx()
 
-        selectedPage = 2
-        composeTestRule.waitForIdle()
-        // The first frame recomposes with the new page. The second frame starts the animation.
-        composeTestRule.mainClock.advanceTimeByFrame()
-        composeTestRule.mainClock.advanceTimeByFrame()
+        composeTestRule.startPageChange { selectedPage = 2 }
 
+        // 125 ms is halfway through the 250 ms animation.
         composeTestRule.mainClock.advanceTimeBy(125)
         composeTestRule.waitForIdle()
-        val midway = capture().centreRow().filter { it.kind != Kind.Background }
+        val midway = composeTestRule.dots(colors)
         assertTrue("dot 0 has started to shrink midway", midway[0].length < 4 * dotPx)
         assertTrue("dot 2 has not reached the active width midway", midway[2].length < 4 * dotPx)
 
         composeTestRule.mainClock.advanceTimeBy(125)
         composeTestRule.waitForIdle()
-        val dots = capture().centreRow().filter { it.kind != Kind.Background }
-        assertEquals(PageCount, dots.size)
-        dots.forEachIndexed { index, run ->
-            if (index == 2) {
-                assertEquals("dot $index kind", Kind.Active, run.kind)
-                assertEquals("dot $index width", 4 * dotPx, run.length)
-            } else {
-                assertEquals("dot $index kind", Kind.Inactive, run.kind)
-                assertEquals("dot $index width", dotPx, run.length)
-            }
-        }
+        assertOnlyDotIsActive(index = 2)
     }
 
     @Test
     fun interrupted_animation_settles_on_the_new_page() {
         setIndicator()
-        composeTestRule.mainClock.autoAdvance = false
         val dotPx = size.dotSize.toPx()
         val width = composeTestRule.onNodeWithTag(IndicatorTag).getBoundsInRoot().width
 
-        selectedPage = 4
-        composeTestRule.waitForIdle()
-        // The first frame recomposes with the new page. The second frame starts the animation.
-        composeTestRule.mainClock.advanceTimeByFrame()
-        composeTestRule.mainClock.advanceTimeByFrame()
+        composeTestRule.startPageChange { selectedPage = 4 }
 
         composeTestRule.mainClock.advanceTimeBy(125)
         composeTestRule.waitForIdle()
-        val midway = capture().centreRow().filter { it.kind != Kind.Background }
+        val midway = composeTestRule.dots(colors)
         assertTrue("dot 0 has started to shrink midway", midway[0].length < 4 * dotPx)
 
         selectedPage = 1
@@ -170,17 +134,7 @@ class DotsIndicatorTest {
 
         val bounds = composeTestRule.onNodeWithTag(IndicatorTag).getBoundsInRoot()
         assertEquals("total width", width.value, bounds.width.value, Delta)
-        val dots = capture().centreRow().filter { it.kind != Kind.Background }
-        assertEquals(PageCount, dots.size)
-        dots.forEachIndexed { index, run ->
-            if (index == 1) {
-                assertEquals("dot $index kind", Kind.Active, run.kind)
-                assertEquals("dot $index width", 4 * dotPx, run.length)
-            } else {
-                assertEquals("dot $index kind", Kind.Inactive, run.kind)
-                assertEquals("dot $index width", dotPx, run.length)
-            }
-        }
+        assertOnlyDotIsActive(index = 1)
     }
 
     @Test
@@ -188,14 +142,14 @@ class DotsIndicatorTest {
         selectedPage = 2
         setIndicator()
 
-        assertIndicatorIsHiddenFromAccessibility()
+        composeTestRule.assertIndicatorIsHiddenFromAccessibility()
     }
 
     @Test
     fun disabled_indicator_is_hidden_from_accessibility() {
         setIndicator(enabled = false)
 
-        assertIndicatorIsHiddenFromAccessibility()
+        composeTestRule.assertIndicatorIsHiddenFromAccessibility()
     }
 
     @Test
@@ -227,22 +181,23 @@ class DotsIndicatorTest {
     fun position_half_gives_the_selected_dot_and_its_neighbour_the_same_width() {
         setPosition { 0.5f }
         val dotPx = size.dotSize.toPx()
-        // Each of the two dots keeps half of the extra active width: 16 + 48 / 2 = 40 px.
+        // Each of the two dots keeps half of the extra active width. At Medium, that is
+        // 16 + 48 / 2 = 40 px.
         val halfWidth = dotPx + (4 * dotPx - dotPx) / 2
 
-        assertEquals(listOf(halfWidth, halfWidth, dotPx, dotPx, dotPx), dotWidths())
+        assertEquals(listOf(halfWidth, halfWidth, dotPx, dotPx, dotPx), composeTestRule.dotWidths(colors))
     }
 
     @Test
     fun positions_on_both_sides_of_page_zero_draw_the_same_dots() {
         var position by mutableStateOf(PageCount - 0.5f)
         setPosition { position }
-        val beforeLastPage = dotWidths()
+        val beforeLastPage = composeTestRule.dotWidths(colors)
 
         position = -0.5f
         composeTestRule.waitForIdle()
 
-        assertEquals(beforeLastPage, dotWidths())
+        assertEquals(beforeLastPage, composeTestRule.dotWidths(colors))
         val dotPx = size.dotSize.toPx()
         val halfWidth = dotPx + (4 * dotPx - dotPx) / 2
         assertEquals(listOf(halfWidth, dotPx, dotPx, dotPx, halfWidth), beforeLastPage)
@@ -254,10 +209,11 @@ class DotsIndicatorTest {
         val dotPx = size.dotSize.toPx()
         val extraWidth = 4 * dotPx - dotPx
 
-        // Dot 0 has progress 0.25 (16 + 12 = 28 px) and dot 4 has progress 0.75 (16 + 36 = 52 px).
+        // Position 4.25 is 0.25 of the way from page 4 to page 0. At Medium, dot 0 has progress 0.25
+        // (16 + 12 = 28 px) and dot 4 has progress 0.75 (16 + 36 = 52 px).
         assertEquals(
             listOf(dotPx + extraWidth / 4, dotPx, dotPx, dotPx, dotPx + 3 * extraWidth / 4),
-            dotWidths(),
+            composeTestRule.dotWidths(colors),
         )
     }
 
@@ -265,12 +221,12 @@ class DotsIndicatorTest {
     fun position_nan_draws_like_position_zero() {
         var position by mutableStateOf(0f)
         setPosition { position }
-        val atZero = dotWidths()
+        val atZero = composeTestRule.dotWidths(colors)
 
         position = Float.NaN
         composeTestRule.waitForIdle()
 
-        assertEquals(atZero, dotWidths())
+        assertEquals(atZero, composeTestRule.dotWidths(colors))
         assertOnlyDotIsActive(index = 0)
     }
 
@@ -278,7 +234,7 @@ class DotsIndicatorTest {
     fun position_overload_is_hidden_from_accessibility() {
         setPosition { 2.5f }
 
-        assertIndicatorIsHiddenFromAccessibility()
+        composeTestRule.assertIndicatorIsHiddenFromAccessibility()
     }
 
     @Test
@@ -289,13 +245,9 @@ class DotsIndicatorTest {
         assertEquals("total width", 0f, bounds.width.value, Delta)
     }
 
-    /** Returns the width in pixels of each dot, from left to right. */
-    private fun dotWidths(): List<Int> =
-        capture().centreRow().filter { it.kind != Kind.Background }.map { it.length }
-
     private fun assertOnlyDotIsActive(index: Int) {
         val dotPx = size.dotSize.toPx()
-        val dots = capture().centreRow().filter { it.kind != Kind.Background }
+        val dots = composeTestRule.dots(colors)
         assertEquals("dot count", PageCount, dots.size)
         dots.forEachIndexed { i, run ->
             if (i == index) {
@@ -308,112 +260,44 @@ class DotsIndicatorTest {
         }
     }
 
-    /**
-     * Fails when the indicator node loses [SemanticsProperties.HideFromAccessibility], when it gets
-     * semantic children, or when any node of the tree announces a page or a disabled state.
-     */
-    private fun assertIndicatorIsHiddenFromAccessibility() {
-        val indicator = composeTestRule.onNodeWithTag(IndicatorTag, useUnmergedTree = true)
-        indicator.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility))
-        assertEquals("indicator children", 0, indicator.fetchSemanticsNode().children.size)
-        composeTestRule
-            .onAllNodes(
-                SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription) or
-                    SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription) or
-                    SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled),
-                useUnmergedTree = true,
-            )
-            .assertCountEquals(0)
-    }
-
     private fun setIndicator(enabled: Boolean = true, pageCount: Int = PageCount) {
         composeTestRule.setContent {
-            PreviewTheme {
-                val intentColor = DotsIndicatorIntent.Support.color()
-                activeColor = intentColor.compositeOver(Background)
-                inactiveColor = intentColor.dim2.compositeOver(Background)
-                Box(modifier = Modifier.background(Background)) {
-                    DotsIndicator.Default(
-                        pageCount = pageCount,
-                        selectedPage = selectedPage,
-                        modifier = Modifier.testTag(IndicatorTag),
-                        size = size,
-                        enabled = enabled,
-                    )
-                }
+            DotsIndicatorTestContent(colors) {
+                DotsIndicator.Default(
+                    pageCount = pageCount,
+                    selectedPage = selectedPage,
+                    modifier = Modifier.testTag(IndicatorTag),
+                    size = size,
+                    enabled = enabled,
+                )
             }
         }
     }
 
     private fun setPosition(pageCount: Int = PageCount, position: () -> Float) {
         composeTestRule.setContent {
-            PreviewTheme {
-                val intentColor = DotsIndicatorIntent.Support.color()
-                activeColor = intentColor.compositeOver(Background)
-                inactiveColor = intentColor.dim2.compositeOver(Background)
-                Box(modifier = Modifier.background(Background)) {
-                    DotsIndicator.Default(
-                        pageCount = pageCount,
-                        position = position,
-                        modifier = Modifier.testTag(IndicatorTag),
-                        size = size,
-                    )
-                }
+            DotsIndicatorTestContent(colors) {
+                DotsIndicator.Default(
+                    pageCount = pageCount,
+                    position = position,
+                    modifier = Modifier.testTag(IndicatorTag),
+                    size = size,
+                )
             }
         }
     }
 
-    private fun capture(): PixelMap = composeTestRule.onNodeWithTag(IndicatorTag).captureToImage().toPixelMap()
+    /**
+     * Returns the expected width in dp from the design: the inactive dots, one active dot of 4 dot
+     * sizes, and a gap between each pair of dots. It does not call [dotsIndicatorWidth], so the
+     * test checks that function too.
+     */
+    private fun expectedWidth(dotsSize: DotsIndicatorSize): Float =
+        (PageCount - 1 + 4) * dotsSize.dotSize.value + (PageCount - 1) * dotsSize.gap.value
 
-    private fun expectedWidth(dot: Dp): Dp =
-        dotsIndicatorWidth(pageCount = PageCount, dotSize = dot.value, gap = dot.value).dp
-
-    private fun Dp.toPx(): Int = with(composeTestRule.density) { roundToPx() }
-
-    /** Groups the pixels of the centre row into runs of the same kind, from left to right. */
-    private fun PixelMap.centreRow(): List<Run> = runs(count = width) { x -> this[x, height / 2] }
-
-    /** Groups the pixels of column [x] into runs of the same kind, from top to bottom. */
-    private fun PixelMap.column(x: Int): List<Run> = runs(count = height) { y -> this[x, y] }
-
-    private inline fun runs(count: Int, pixel: (Int) -> Color): List<Run> {
-        val runs = mutableListOf<Run>()
-        for (i in 0 until count) {
-            val kind = classify(pixel(i))
-            val last = runs.lastOrNull()
-            if (last != null && last.kind == kind) {
-                runs[runs.lastIndex] = last.copy(length = last.length + 1)
-            } else {
-                runs += Run(kind = kind, start = i, length = 1)
-            }
-        }
-        return runs
-    }
-
-    /** Returns the kind whose reference colour is the nearest to [color]. */
-    private fun classify(color: Color): Kind = mapOf(
-        Kind.Background to Background,
-        Kind.Active to activeColor,
-        Kind.Inactive to inactiveColor,
-    ).minBy { (_, reference) -> distance(reference, color) }.key
-
-    private fun distance(a: Color, b: Color): Float {
-        val red = a.red - b.red
-        val green = a.green - b.green
-        val blue = a.blue - b.blue
-        return red * red + green * green + blue * blue
-    }
-
-    private enum class Kind { Background, Active, Inactive }
-
-    private data class Run(val kind: Kind, val start: Int, val length: Int) {
-        val centre: Int get() = start + length / 2
-    }
+    private fun Dp.toPx(): Int = composeTestRule.toPx(this)
 
     private companion object {
         const val PageCount = 5
-        const val IndicatorTag = "DotsIndicator"
-        const val Delta = 0.5f
-        val Background = Color.White
     }
 }
