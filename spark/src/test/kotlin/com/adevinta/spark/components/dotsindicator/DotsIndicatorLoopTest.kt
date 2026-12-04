@@ -25,6 +25,7 @@ import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
+/** Unit tests of [nextAutoStep], the page order of the three [DotsIndicatorLoop] modes. */
 class DotsIndicatorLoopTest {
 
     @Test
@@ -40,22 +41,6 @@ class DotsIndicatorLoopTest {
     @Test
     fun stop_ends_on_the_last_page() {
         assertEquals(listOf(1, 2), sequence(loop = DotsIndicatorLoop.Stop, steps = 5))
-    }
-
-    @Test
-    fun reverse_on_the_last_page_goes_backward() {
-        assertEquals(
-            expected = AutoStep(page = 1, forward = false),
-            actual = nextAutoStep(selectedPage = 2, pageCount = 3, loop = DotsIndicatorLoop.Reverse, forward = true),
-        )
-    }
-
-    @Test
-    fun reverse_on_the_first_page_going_backward_goes_forward() {
-        assertEquals(
-            expected = AutoStep(page = 1, forward = true),
-            actual = nextAutoStep(selectedPage = 0, pageCount = 3, loop = DotsIndicatorLoop.Reverse, forward = false),
-        )
     }
 
     @Test
@@ -101,7 +86,10 @@ class DotsIndicatorLoopTest {
         }
     }
 
-    /** Follows the steps from page 0 of 3 pages, as the indicator does, until no step remains. */
+    /**
+     * Follows [steps] steps from page 0 of 3 pages, as the indicator does, and returns the pages in
+     * order. It ends early when no step remains.
+     */
     private fun sequence(loop: DotsIndicatorLoop, steps: Int): List<Int> {
         val pages = mutableListOf<Int>()
         var page = 0

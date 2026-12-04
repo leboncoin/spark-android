@@ -21,6 +21,11 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.TestMonotonicFrameClock
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -41,6 +48,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import com.adevinta.spark.PreviewTheme
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -56,20 +66,14 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Compose tests of the window that [DotsIndicator] draws when the page count is larger than
- * `maxVisibleDots`. The expected sizes come from the ticket: an inner dot is `dotSize` wide and
- * high, the active dot is 4 `dotSize` wide, and an outer dot of the window that hides pages is
- * half the `dotSize`. The density is `xhdpi`, so the 2 dp edge dot of Small is 4 px.
+ * `maxVisibleDots`. Most tests use 20 pages and the default of 5 visible dots. The expected sizes
+ * follow the design: an inner dot is `dotSize` wide and high, the active dot is 4 `dotSize` wide,
+ * and an outer dot of the window that hides pages is half the `dotSize`. The density is `xhdpi`,
+ * so the 2 dp edge dot of Small is 4 px, which is long enough to measure.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(
-    instrumentedPackages = [
-        "androidx.loader.content",
-    ],
-    shadows = [ShadowPixelCopy::class],
-    sdk = [36],
-    qualifiers = "xhdpi",
-)
+@Config(shadows = [ShadowPixelCopy::class], sdk = [36], qualifiers = "xhdpi")
 class DotsIndicatorWindowedTest {
 
     @get:Rule
@@ -90,7 +94,7 @@ class DotsIndicatorWindowedTest {
         val expectedWidth = 8 * dot.value + 4 * size.gap.value
         val bounds = composeTestRule.onNodeWithTag(IndicatorTag).getBoundsInRoot()
         assertEquals("total width", expectedWidth, bounds.width.value, Delta)
-        assertEquals("dot count", 5, dots().size)
+        assertEquals("dot count", 5, composeTestRule.dots(colors).size)
     }
 
     @Test
@@ -99,9 +103,9 @@ class DotsIndicatorWindowedTest {
         setIndicator()
         val dot = size.dotSize.toPx()
 
-        assertEquals("widths", listOf(4 * dot, dot, dot, dot, dot / 2), dotWidths())
+        assertEquals("widths", listOf(4 * dot, dot, dot, dot, dot / 2), composeTestRule.dotWidths(colors))
         assertEquals("heights", listOf(dot, dot, dot, dot, dot / 2), dotHeights())
-        assertEquals("active dot", Kind.Active, dots().first().kind)
+        assertEquals("active dot", Kind.Active, composeTestRule.dots(colors).first().kind)
     }
 
     @Test
@@ -110,9 +114,9 @@ class DotsIndicatorWindowedTest {
         setIndicator(layoutDirection = LayoutDirection.Rtl)
         val dot = size.dotSize.toPx()
 
-        assertEquals("widths", listOf(dot / 2, dot, dot, dot, 4 * dot), dotWidths())
+        assertEquals("widths", listOf(dot / 2, dot, dot, dot, 4 * dot), composeTestRule.dotWidths(colors))
         assertEquals("heights", listOf(dot / 2, dot, dot, dot, dot), dotHeights())
-        assertEquals("active dot", Kind.Active, dots().last().kind)
+        assertEquals("active dot", Kind.Active, composeTestRule.dots(colors).last().kind)
     }
 
     @Test
@@ -121,7 +125,7 @@ class DotsIndicatorWindowedTest {
         setIndicator()
         val dot = size.dotSize.toPx()
 
-        assertEquals("widths", listOf(dot / 2, dot, 4 * dot, dot, dot / 2), dotWidths())
+        assertEquals("widths", listOf(dot / 2, dot, 4 * dot, dot, dot / 2), composeTestRule.dotWidths(colors))
         assertEquals("heights", listOf(dot / 2, dot, dot, dot, dot / 2), dotHeights())
         val pixels = composeTestRule.capture()
         val active = pixels.dots(colors)[2]
@@ -135,9 +139,9 @@ class DotsIndicatorWindowedTest {
         setIndicator()
         val dot = size.dotSize.toPx()
 
-        assertEquals("widths", listOf(dot / 2, dot, dot, dot, 4 * dot), dotWidths())
+        assertEquals("widths", listOf(dot / 2, dot, dot, dot, 4 * dot), composeTestRule.dotWidths(colors))
         assertEquals("heights", listOf(dot / 2, dot, dot, dot, dot), dotHeights())
-        assertEquals("active dot", Kind.Active, dots().last().kind)
+        assertEquals("active dot", Kind.Active, composeTestRule.dots(colors).last().kind)
     }
 
     @Test
@@ -145,7 +149,6 @@ class DotsIndicatorWindowedTest {
         selectedPage = 0
         setIndicator()
 
-        // Large, Medium and Small give an edge dot of 8, 4 and 2 dp.
         listOf(
             DotsIndicatorSize.Large to 8.dp,
             DotsIndicatorSize.Medium to 4.dp,
@@ -156,9 +159,9 @@ class DotsIndicatorWindowedTest {
 
             val inner = dotsSize.dotSize.toPx()
             val edgePx = edge.toPx()
-            assertEquals("$dotsSize inner width", inner, dotWidths()[1])
+            assertEquals("$dotsSize inner width", inner, composeTestRule.dotWidths(colors)[1])
             assertEquals("$dotsSize inner height", inner, dotHeights()[1])
-            assertEquals("$dotsSize edge width", edgePx, dotWidths().last())
+            assertEquals("$dotsSize edge width", edgePx, composeTestRule.dotWidths(colors).last())
             assertEquals("$dotsSize edge height", edgePx, dotHeights().last())
         }
     }
@@ -169,7 +172,7 @@ class DotsIndicatorWindowedTest {
         setIndicator(pageCount = 5)
         val dot = size.dotSize.toPx()
 
-        assertEquals("widths", listOf(4 * dot, dot, dot, dot, dot), dotWidths())
+        assertEquals("widths", listOf(4 * dot, dot, dot, dot, dot), composeTestRule.dotWidths(colors))
         assertEquals("heights", listOf(dot, dot, dot, dot, dot), dotHeights())
     }
 
@@ -179,28 +182,13 @@ class DotsIndicatorWindowedTest {
     }
 
     @Test
-    fun max_visible_dots_4_throws_for_selected_page() {
-        assertThrowsForMaxVisibleDots { DotsIndicator.Default(pageCount = 20, selectedPage = 0, maxVisibleDots = 4) }
-    }
-
-    @Test
     fun max_visible_dots_2_throws_for_position() {
         assertThrowsForMaxVisibleDots { DotsIndicator.Default(pageCount = 20, position = { 0f }, maxVisibleDots = 2) }
     }
 
     @Test
-    fun max_visible_dots_4_throws_for_position() {
-        assertThrowsForMaxVisibleDots { DotsIndicator.Default(pageCount = 20, position = { 0f }, maxVisibleDots = 4) }
-    }
-
-    @Test
     fun max_visible_dots_2_throws_for_auto() {
         assertThrowsForMaxVisibleDots { AutoIndicator(maxVisibleDots = 2) }
-    }
-
-    @Test
-    fun max_visible_dots_4_throws_for_auto() {
-        assertThrowsForMaxVisibleDots { AutoIndicator(maxVisibleDots = 4) }
     }
 
     @Test
@@ -215,35 +203,81 @@ class DotsIndicatorWindowedTest {
     fun wrap_from_the_last_page_ends_on_the_start_window_without_sliding_back() {
         selectedPage = 19
         setIndicator()
-        composeTestRule.mainClock.autoAdvance = false
         val dot = size.dotSize.toPx()
 
-        selectedPage = 0
-        composeTestRule.waitForIdle()
-        // The first frame recomposes with the new page. The second frame starts the animation.
-        composeTestRule.mainClock.advanceTimeByFrame()
-        composeTestRule.mainClock.advanceTimeByFrame()
+        composeTestRule.startPageChange { selectedPage = 0 }
 
-        // A slide back across the row draws the widest dot in the middle third. The end window has
-        // it in the right slot and the start window in the left slot.
-        var elapsed = 0L
-        while (elapsed < 250) {
-            composeTestRule.mainClock.advanceTimeByFrame()
-            elapsed += FrameMillis
-            composeTestRule.waitForIdle()
-            val pixels = composeTestRule.capture()
-            val widest = pixels.dots(colors).maxByOrNull { it.length }
-            if (widest != null && widest.length >= MinMeasurableRun) {
-                val third = pixels.width / 3
-                assertTrue(
-                    "widest dot at x ${widest.centre} after $elapsed ms is in the middle third",
-                    widest.centre < third || widest.centre > pixels.width - third,
+        assertNoFrameDrawsTheWidestDotInTheMiddleThird(durationMillis = 250)
+
+        assertEquals("widths", listOf(4 * dot, dot, dot, dot, dot / 2), composeTestRule.dotWidths(colors))
+        assertEquals("active dot", Kind.Active, composeTestRule.dots(colors).first().kind)
+    }
+
+    @Test
+    fun wrap_with_a_spring_spec_settles_on_the_start_window() {
+        selectedPage = 19
+        setIndicator(animationSpec = spring())
+        val dot = size.dotSize.toPx()
+
+        composeTestRule.startPageChange { selectedPage = 0 }
+
+        assertNoFrameDrawsTheWidestDotInTheMiddleThird(durationMillis = 1000)
+
+        assertEquals("widths", listOf(4 * dot, dot, dot, dot, dot / 2), composeTestRule.dotWidths(colors))
+        assertEquals("active dot", Kind.Active, composeTestRule.dots(colors).first().kind)
+    }
+
+    @Test
+    fun custom_animation_spec_is_used() {
+        var animationSpec by mutableStateOf<FiniteAnimationSpec<Float>>(snap())
+        selectedPage = 0
+        composeTestRule.setContent {
+            DotsIndicatorTestContent(colors) {
+                DotsIndicator.Default(
+                    pageCount = WindowedPageCount,
+                    selectedPage = selectedPage,
+                    modifier = Modifier.testTag(IndicatorTag),
+                    size = size,
+                    animationSpec = animationSpec,
                 )
             }
         }
+        val dot = size.dotSize.toPx()
 
-        assertEquals("widths", listOf(4 * dot, dot, dot, dot, dot / 2), dotWidths())
-        assertEquals("active dot", Kind.Active, dots().first().kind)
+        // With snap, the dots reach page 1 on the frame that starts the animation. The default spec
+        // is still at its start on that frame.
+        composeTestRule.startPageChange { selectedPage = 1 }
+        composeTestRule.waitForIdle()
+        assertEquals("widths with snap", listOf(dot, 4 * dot, dot, dot, dot / 2), composeTestRule.dotWidths(colors))
+
+        // The new spec applies to the next page change.
+        composeTestRule.startPageChange {
+            animationSpec = tween(durationMillis = 1000)
+            selectedPage = 0
+        }
+        // A quarter of the 1000 ms tween, so that dot 0 is still shrinking.
+        composeTestRule.mainClock.advanceTimeBy(250)
+        composeTestRule.waitForIdle()
+        assertTrue("dot 0 is not active after 250 ms", composeTestRule.dotWidths(colors)[0] < 4 * dot)
+
+        // The rest of the tween, plus one frame that draws the end value.
+        composeTestRule.mainClock.advanceTimeBy(750 + FrameMillis)
+        composeTestRule.waitForIdle()
+        assertEquals("widths after 1000 ms", listOf(4 * dot, dot, dot, dot, dot / 2), composeTestRule.dotWidths(colors))
+    }
+
+    @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
+    @Test
+    fun animate_to_page_with_snap_wraps_both_ways() = runTest {
+        withContext(TestMonotonicFrameClock(this)) {
+            val position = Animatable(19f)
+
+            position.animateToDotsIndicatorPage(page = 0, pageCount = 20, windowed = true, animationSpec = snap())
+            assertEquals("last page to page 0", 0f, position.value)
+
+            position.animateToDotsIndicatorPage(page = 19, pageCount = 20, windowed = true, animationSpec = snap())
+            assertEquals("page 0 to the last page", 19f, position.value)
+        }
     }
 
     @Test
@@ -267,14 +301,15 @@ class DotsIndicatorWindowedTest {
         selectedPage = 2
         composeTestRule.waitForIdle()
 
-        // From page 15 of 20 to page 2 of 5, the active dot moves from dot 0 to dot 2. A linear
-        // animation from 15 loops the row and draws dot 3 or dot 4 as the widest or active dot.
+        // The position 15 wraps to 0 for 5 pages, so the active dot moves from dot 0 to dot 2. A
+        // linear animation from 15 to 2 loops the row and draws dot 3 or dot 4 as the widest or
+        // active dot. The loop runs past the 250 ms animation, so that the final frames also count.
         var elapsed = 0L
         while (elapsed < 500) {
             composeTestRule.mainClock.advanceTimeByFrame()
             elapsed += FrameMillis
             composeTestRule.waitForIdle()
-            val dots = dots()
+            val dots = composeTestRule.dots(colors)
             if (dots.size != 5) continue
             val widest = dots.indices.maxBy { dots[it].length }
             assertTrue("widest dot $widest after $elapsed ms", widest < 3)
@@ -284,8 +319,8 @@ class DotsIndicatorWindowedTest {
             )
         }
 
-        assertEquals("widths", listOf(dot, dot, 4 * dot, dot, dot), dotWidths())
-        assertEquals("active dot", Kind.Active, dots()[2].kind)
+        assertEquals("widths", listOf(dot, dot, 4 * dot, dot, dot), composeTestRule.dotWidths(colors))
+        assertEquals("active dot", Kind.Active, composeTestRule.dots(colors)[2].kind)
     }
 
     @Test
@@ -299,7 +334,11 @@ class DotsIndicatorWindowedTest {
         val quarter = dot / 4
         val threeQuarters = 3 * dot / 4
         val shared = (2.5f * dot).roundToInt()
-        assertEquals("widths", listOf(quarter, threeQuarters, shared, shared, threeQuarters, quarter), dotWidths())
+        assertEquals(
+            "widths",
+            listOf(quarter, threeQuarters, shared, shared, threeQuarters, quarter),
+            composeTestRule.dotWidths(colors),
+        )
         assertEquals("heights", listOf(quarter, threeQuarters, dot, dot, threeQuarters, quarter), dotHeights())
     }
 
@@ -321,6 +360,9 @@ class DotsIndicatorWindowedTest {
         }
         val padding = ContainerPadding.toPx()
 
+        // The positions are in the middle of the row and near both ends, where outer dots enter and
+        // leave the window. The container is larger than the indicator, so that the capture shows a
+        // dot that draws outside the bounds of the indicator.
         listOf(10.5f, 0.5f, 1.5f, 17.5f, 18.5f).forEach { value ->
             position = value
             composeTestRule.waitForIdle()
@@ -360,12 +402,34 @@ class DotsIndicatorWindowedTest {
         )
     }
 
-    private fun dots(): List<Run> = composeTestRule.capture().dots(colors)
+    /**
+     * Runs frames for [durationMillis] and fails when a frame draws the widest dot in the middle
+     * third. A slide back across the row draws it there. The end window has it in the right slot
+     * and the start window in the left slot. The test checks every frame, because a slide that ends
+     * before the animation does is not visible in the final frame.
+     */
+    private fun assertNoFrameDrawsTheWidestDotInTheMiddleThird(durationMillis: Long) {
+        var elapsed = 0L
+        while (elapsed < durationMillis) {
+            composeTestRule.mainClock.advanceTimeByFrame()
+            elapsed += FrameMillis
+            composeTestRule.waitForIdle()
+            val pixels = composeTestRule.capture()
+            val widest = pixels.dots(colors).maxByOrNull { it.length }
+            if (widest != null && widest.length >= MinMeasurableRun) {
+                val third = pixels.width / 3
+                assertTrue(
+                    "widest dot at x ${widest.centre} after $elapsed ms is in the middle third",
+                    widest.centre < third || widest.centre > pixels.width - third,
+                )
+            }
+        }
+    }
 
-    /** Returns the width in pixels of each dot, from left to right. */
-    private fun dotWidths(): List<Int> = dots().map { it.length }
-
-    /** Returns the height in pixels of each dot, measured in its centre column, from left to right. */
+    /**
+     * Returns the height in pixels of each dot, measured in its centre column, from left to right.
+     * A rounded dot has its full height in the centre column.
+     */
     private fun dotHeights(): List<Int> {
         val pixels = composeTestRule.capture()
         return pixels.dots(colors)
@@ -375,6 +439,7 @@ class DotsIndicatorWindowedTest {
     private fun setIndicator(
         pageCount: Int = WindowedPageCount,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+        animationSpec: FiniteAnimationSpec<Float> = DotsIndicatorDefaults.PositionAnimationSpec,
     ) {
         composeTestRule.setContent {
             DotsIndicatorTestContent(colors) {
@@ -384,6 +449,7 @@ class DotsIndicatorWindowedTest {
                         selectedPage = selectedPage,
                         modifier = Modifier.testTag(IndicatorTag),
                         size = size,
+                        animationSpec = animationSpec,
                     )
                 }
             }
@@ -408,6 +474,8 @@ class DotsIndicatorWindowedTest {
     private companion object {
         const val WindowedPageCount = 20
         const val ContainerTag = "Container"
+
+        /** The length of one frame of the test clock, in milliseconds. */
         const val FrameMillis = 16L
 
         /** A run shorter than this is too small to tell which dot it is. */

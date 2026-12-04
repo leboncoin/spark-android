@@ -41,13 +41,24 @@ import com.adevinta.spark.PreviewTheme
 import org.junit.Assert.assertEquals
 
 /*
- * Pixel helpers shared by the Compose tests of the dots indicator. A test sets its content with
- * [DotsIndicatorTestContent], which fills [ReferenceColors], then reads the dots of a capture as
- * runs of pixels of the same [Kind].
+ * Pixel helpers shared by the Compose tests of the dots indicator. A test measures the dots from a
+ * screenshot, not from the layout, so that it checks what the indicator draws.
+ *
+ * 1. Set the content with [DotsIndicatorTestContent], which fills a [ReferenceColors].
+ * 2. Capture the indicator, then read the dots with [dots] or [dotWidths]. Each dot is a [Run], a
+ *    stretch of pixels of one [Kind], read along the centre row.
+ * 3. Read the height of a dot with [column] at the [Run.centre] of the dot.
+ *
+ * The tests run at xhdpi, 2 px per dp. There the smallest dot, the 2 dp edge dot of the Small size,
+ * is 4 px. It spans at least the 3 px of `MinMeasurableRun`, which a run needs to be measurable.
  */
 
 internal const val IndicatorTag = "DotsIndicator"
+
+/** The tolerance in dp when a test compares the bounds of a node. */
 internal const val Delta = 0.5f
+
+/** The opaque colour behind the indicator, so that a dot with an alpha has a known pixel colour. */
 internal val Background = Color.White
 
 /** The colours that [classify] compares a pixel with, as drawn over [Background]. */
@@ -55,7 +66,10 @@ internal class ReferenceColors {
     var active: Color = Color.Unspecified
     var inactive: Color = Color.Unspecified
 
-    /** Returns the kind whose reference colour is the nearest to [color]. */
+    /**
+     * Returns the kind whose reference colour is the nearest to [color]. There is no tolerance, so a
+     * pixel that blends two references goes to the nearer one.
+     */
     fun classify(color: Color): Kind = mapOf(
         Kind.Background to Background,
         Kind.Active to active,
@@ -66,12 +80,14 @@ internal class ReferenceColors {
 internal enum class Kind { Background, Active, Inactive }
 
 internal data class Run(val kind: Kind, val start: Int, val length: Int) {
+    /** The index of the middle pixel. A rounded dot has its full height there. */
     val centre: Int get() = start + length / 2
 }
 
 /**
  * Draws [indicator] on [Background] in the preview theme, and sets [colors] to the colours of the
- * Support intent, with the inactive colour from [DotsIndicatorTokens.inactiveColor].
+ * Support intent, with the inactive colour from [DotsIndicatorTokens.inactiveColor]. The colours
+ * are the ones that the dots have after compositing over [Background].
  * [modifier] applies to the container after its background.
  */
 @Composable
@@ -93,16 +109,39 @@ internal fun DotsIndicatorTestContent(
 internal fun ComposeContentTestRule.capture(tag: String = IndicatorTag): PixelMap =
     onNodeWithTag(tag).captureToImage().toPixelMap()
 
+/** Converts [dp] to pixels at the density of the test, which the `@Config` qualifier sets. */
 internal fun ComposeContentTestRule.toPx(dp: Dp): Int = with(density) { dp.roundToPx() }
 
-/** Groups the pixels of the centre row into runs of the same kind, from left to right. */
+internal fun ComposeContentTestRule.dots(colors: ReferenceColors): List<Run> = capture().dots(colors)
+
+internal fun ComposeContentTestRule.dotWidths(colors: ReferenceColors): List<Int> = dots(colors).map { it.length }
+
+/**
+ * Stops the clock, applies [change], and runs the two frames after it. The first frame recomposes
+ * with the new page. The second frame starts the animation. The clock stays stopped, so the caller
+ * advances it by hand.
+ */
+internal fun ComposeContentTestRule.startPageChange(change: () -> Unit) {
+    mainClock.autoAdvance = false
+    change()
+    waitForIdle()
+    mainClock.advanceTimeByFrame()
+    mainClock.advanceTimeByFrame()
+}
+
+/**
+ * Groups the pixels of the centre row into runs of the same kind, from left to right. Every dot
+ * is centred vertically, also a shrunken one, so the centre row crosses all of them.
+ */
 internal fun PixelMap.centreRow(colors: ReferenceColors): List<Run> =
     runs(count = width, colors = colors) { x -> this[x, height / 2] }
 
-/** Returns the runs of the centre row that are dots, from left to right. */
 internal fun PixelMap.dots(colors: ReferenceColors): List<Run> = centreRow(colors).filter { it.kind != Kind.Background }
 
-/** Groups the pixels of column [x] into runs of the same kind, from top to bottom. */
+/**
+ * Groups the pixels of column [x] into runs of the same kind, from top to bottom. Use the centre
+ * column of a dot to measure its height.
+ */
 internal fun PixelMap.column(x: Int, colors: ReferenceColors): List<Run> =
     runs(count = height, colors = colors) { y -> this[x, y] }
 
@@ -120,6 +159,10 @@ private inline fun runs(count: Int, colors: ReferenceColors, pixel: (Int) -> Col
     return runs
 }
 
+/**
+ * Returns the squared distance between two colours in RGB. The alpha is not compared, because the
+ * references are opaque.
+ */
 internal fun distance(a: Color, b: Color): Float {
     val red = a.red - b.red
     val green = a.green - b.green
@@ -127,10 +170,6 @@ internal fun distance(a: Color, b: Color): Float {
     return red * red + green * green + blue * blue
 }
 
-/**
- * Fails when the indicator node loses [SemanticsProperties.HideFromAccessibility], when it gets
- * semantic children, or when any node of the tree announces a page or a disabled state.
- */
 internal fun ComposeContentTestRule.assertIndicatorIsHiddenFromAccessibility() {
     val indicator = onNodeWithTag(IndicatorTag, useUnmergedTree = true)
     indicator.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility))

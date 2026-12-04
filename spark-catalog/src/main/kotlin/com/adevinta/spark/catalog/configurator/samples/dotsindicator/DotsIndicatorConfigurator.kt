@@ -37,11 +37,10 @@ import androidx.compose.ui.unit.dp
 import com.adevinta.spark.catalog.examples.samples.dotsindicator.DotsIndicatorContrastContainer
 import com.adevinta.spark.catalog.model.Configurator
 import com.adevinta.spark.catalog.ui.ButtonGroup
+import com.adevinta.spark.catalog.util.ConfiguratorSourceUrl
 import com.adevinta.spark.catalog.util.PreviewTheme
-import com.adevinta.spark.catalog.util.SampleSourceUrl
 import com.adevinta.spark.components.dotsindicator.DotsIndicator
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorDefaults
-import com.adevinta.spark.components.dotsindicator.DotsIndicatorTokens
 import com.adevinta.spark.components.slider.Slider
 import com.adevinta.spark.components.slider.SliderIntent
 import com.adevinta.spark.components.spacer.VerticalSpacer
@@ -55,19 +54,21 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val MinPageCount = 1
 
-// Windowing lifts the seven-page limit of the spec. Beyond maxVisibleDots pages, the indicator keeps
-// the width of maxVisibleDots dots. Large with seven dots is 256 dp wide and fits a phone.
+// The design spec caps an indicator at seven pages. Windowing lifts that cap: beyond maxVisibleDots
+// pages, the indicator keeps the width of maxVisibleDots dots. Large with seven dots is 256 dp wide
+// and fits a phone.
 private const val MaxPageCount = 20
 
 private val IntervalSeconds = persistentListOf(1, 3, 5)
 
+// maxVisibleDots must be an odd number of at least 3.
 private val MaxVisibleDotsValues = persistentListOf(3, 5, 7)
 
 internal val DotsIndicatorConfigurator: Configurator = Configurator(
     id = "dots-indicator",
     name = "Dots indicator",
     description = "Dots indicator configuration",
-    sourceUrl = "$SampleSourceUrl/dotsindicator/DotsIndicatorExamples.kt",
+    sourceUrl = "$ConfiguratorSourceUrl/dotsindicator/DotsIndicatorConfigurator.kt",
 ) { _, _ ->
     DotsIndicatorSample()
 }
@@ -78,7 +79,7 @@ private fun ColumnScope.DotsIndicatorSample() {
     var selectedPage by rememberSaveable { mutableIntStateOf(0) }
     var intent by rememberSaveable { mutableStateOf(DotsIndicatorDefaults.Intent) }
     var size by rememberSaveable { mutableStateOf(DotsIndicatorDefaults.Size) }
-    var maxVisibleDots by rememberSaveable { mutableIntStateOf(DotsIndicatorTokens.DefaultMaxVisibleDots) }
+    var maxVisibleDots by rememberSaveable { mutableIntStateOf(DotsIndicatorDefaults.MaxVisibleDots) }
     var enabled by rememberSaveable { mutableStateOf(true) }
     var automatic by rememberSaveable { mutableStateOf(false) }
     var intervalSeconds by rememberSaveable { mutableIntStateOf(3) }
@@ -200,8 +201,8 @@ private fun ColumnScope.DotsIndicatorSample() {
 }
 
 /**
- * A [ButtonGroup] over Int values. Each option label comes from [label], and a map from label to
- * value replaces index lookups, so the two lists cannot fall out of step.
+ * A map from label to value links each option to its value, so the options and the values cannot
+ * fall out of step. Each value must have a distinct label.
  */
 @Composable
 private fun IntButtonGroup(
@@ -210,12 +211,11 @@ private fun IntButtonGroup(
     selected: Int,
     onSelect: (Int) -> Unit,
     label: (Int) -> String,
-    modifier: Modifier = Modifier,
 ) {
     val valuesByLabel = remember(values, label) { values.associateBy(label) }
     val options = remember(valuesByLabel) { valuesByLabel.keys.toPersistentList() }
     ButtonGroup(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         title = title,
         selectedOption = label(selected),
         onOptionSelect = { onSelect(valuesByLabel.getValue(it)) },

@@ -22,17 +22,20 @@
 package com.adevinta.spark.components.dotsindicator
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
@@ -43,13 +46,15 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Shared implementation of the [DotsIndicator] variants. It checks [maxVisibleDots], resolves the
- * colours, hides the indicator from screen readers, and delegates the drawing to
- * [DotsIndicatorCanvas].
+ * Shared implementation of the [DotsIndicator] variants.
+ *
+ * The size of the [Canvas] depends only on [pageCount], [maxVisibleDots] and [size], so it stays
+ * the same while the position animates and while the window slides. The [Canvas] reads [position]
+ * in the draw phase only. An animation frame then redraws the dots without a recomposition or a
+ * new layout. Every dot stays inside the bounds of the [Canvas], so it needs no clip.
  *
  * @param position the integer part is the selected page and the fraction is the progress toward
- * the next page. Only the draw phase reads it, so a new value redraws the dots without a
- * recomposition.
+ * the next page.
  * @param maxVisibleDots the number of dots in the window. It must be an odd number of at least 3,
  * or the function throws an [IllegalArgumentException].
  */
@@ -66,48 +71,7 @@ internal fun SparkDotsIndicator(
 ) {
     requireValidMaxVisibleDots(maxVisibleDots)
     val activeColor = intent.color()
-    DotsIndicatorCanvas(
-        pageCount = pageCount,
-        position = position,
-        size = size,
-        maxVisibleDots = maxVisibleDots,
-        activeColor = activeColor,
-        inactiveColor = DotsIndicatorTokens.inactiveColor(activeColor),
-        modifier = modifier
-            .sparkUsageOverlay()
-            // The indicator is purely visual. The pages that it indicates carry the spoken position.
-            .semantics { hideFromAccessibility() }
-            .then(if (enabled) Modifier else Modifier.alpha(DotsIndicatorTokens.disabledAlpha)),
-    )
-}
-
-/**
- * Draws the dots in a single [Canvas].
- *
- * The size of the [Canvas] depends only on [pageCount], [maxVisibleDots] and [size], so it stays
- * the same while the position animates and while the window slides. The [Canvas] reads [position]
- * in the draw phase only. An animation frame then redraws the dots without a recomposition or a
- * new layout. Every dot stays inside the bounds of the [Canvas], so it needs no clip.
- *
- * @param pageCount the number of pages.
- * @param position the integer part is the selected page and the fraction is the progress toward
- * the next page.
- * @param size the [DotsIndicatorSize] that sets the size of every dot and the gap between two dots.
- * @param maxVisibleDots the number of dots in the window when [pageCount] is larger.
- * @param activeColor the colour of the dot of the selected page.
- * @param inactiveColor the colour of the other dots.
- * @param modifier the [Modifier] to be applied to the [Canvas].
- */
-@Composable
-internal fun DotsIndicatorCanvas(
-    pageCount: Int,
-    position: () -> Float,
-    size: DotsIndicatorSize,
-    maxVisibleDots: Int,
-    activeColor: Color,
-    inactiveColor: Color,
-    modifier: Modifier = Modifier,
-) {
+    val inactiveColor = DotsIndicatorTokens.inactiveColor(activeColor)
     val dotSize = size.dotSize
     val gap = size.gap
     val width = dotsIndicatorWidth(
@@ -115,7 +79,14 @@ internal fun DotsIndicatorCanvas(
         dotSize = dotSize.value,
         gap = gap.value,
     ).dp
-    Canvas(modifier = modifier.size(width = width, height = dotSize)) {
+    Canvas(
+        modifier = modifier
+            .sparkUsageOverlay()
+            // The indicator is purely visual. The pages that it indicates carry the spoken position.
+            .semantics { hideFromAccessibility() }
+            .then(if (enabled) Modifier else Modifier.alpha(DotsIndicatorTokens.disabledAlpha))
+            .size(width = width, height = dotSize),
+    ) {
         forEachVisibleDot(
             pageCount = pageCount,
             maxVisibleDots = maxVisibleDots,
@@ -137,14 +108,42 @@ internal fun DotsIndicatorCanvas(
 }
 
 /**
- * Animates this position to [page] with [animationSpec], and wraps across the end of the row
- * when the indicator is [windowed].
+ * Returns the animated position that [DotsIndicator.Default] draws for [selectedPage]. The result is
+ * a lambda, so that the caller reads the animation in the draw phase only.
+ *
+ * A change of [animationSpec] alone does not restart the animation. It applies to the next change
+ * of the page.
+ */
+@Composable
+internal fun rememberDotsIndicatorPosition(
+    pageCount: Int,
+    selectedPage: Int,
+    maxVisibleDots: Int,
+    animationSpec: FiniteAnimationSpec<Float>,
+): () -> Float {
+    // Int.mod(0) throws, so a page count of 0 or less uses page 0. The indicator draws no dot.
+    val targetPage = if (pageCount > 0) selectedPage.mod(pageCount) else 0
+    val animatedPosition = remember { Animatable(targetPage.toFloat()) }
+    val windowed = pageCount > maxVisibleDots
+    val currentAnimationSpec by rememberUpdatedState(animationSpec)
+    LaunchedEffect(targetPage, pageCount, windowed) {
+        animatedPosition.animateToDotsIndicatorPage(
+            page = targetPage,
+            pageCount = pageCount,
+            windowed = windowed,
+            animationSpec = currentAnimationSpec,
+        )
+    }
+    return { animatedPosition.value }
+}
+
+/**
+ * Animates this position to [page] with [animationSpec], and wraps across the end of the row when
+ * the indicator is [windowed].
  *
  * The position first snaps into `0 until pageCount` with a floor modulo. The draw phase applies the
  * same modulo, so the snap draws the same image. After a change of [pageCount], the position then
  * starts inside the new range and does not loop the row on its way to [page].
- *
- * When [windowed] is false, the position animates linearly to [page], as before the window.
  *
  * When [windowed] is true, a change from the last page to page 0 animates through the wrap segment
  * `(pageCount - 1, pageCount)` and then snaps to 0. A change from page 0 to the last page snaps to
@@ -154,13 +153,14 @@ internal fun DotsIndicatorCanvas(
  * next change takes the shorter of the two paths out of it. Every other change animates linearly,
  * so a jump of several pages does not reverse its direction.
  *
- * This state is the position only. The window start comes from the position in the draw phase.
+ * The animation moves the position only. The draw phase derives the window start from it, so the
+ * window needs no state of its own.
  */
 internal suspend fun Animatable<Float, AnimationVector1D>.animateToDotsIndicatorPage(
     page: Int,
     pageCount: Int,
     windowed: Boolean,
-    animationSpec: AnimationSpec<Float>,
+    animationSpec: FiniteAnimationSpec<Float>,
 ) {
     val target = page.toFloat()
     val previousTarget = targetValue

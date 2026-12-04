@@ -43,16 +43,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowPixelCopy
 
+/**
+ * Compose tests of [DotsIndicator.Default] with 5 pages, which is no more than the default
+ * `maxVisibleDots`, so every dot is visible. The tests measure the pixels of a capture, see
+ * `DotsIndicatorPixels.kt`. At xhdpi, a Medium dot is 16 px and the active dot is 64 px.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(
-    instrumentedPackages = [
-        "androidx.loader.content",
-    ],
-    shadows = [ShadowPixelCopy::class],
-    sdk = [36],
-    qualifiers = "xhdpi",
-)
+@Config(shadows = [ShadowPixelCopy::class], sdk = [36], qualifiers = "xhdpi")
 class DotsIndicatorTest {
 
     @get:Rule
@@ -101,18 +99,14 @@ class DotsIndicatorTest {
     @Test
     fun selected_dot_reaches_the_active_width_when_the_animation_ends() {
         setIndicator()
-        composeTestRule.mainClock.autoAdvance = false
         val dotPx = size.dotSize.toPx()
 
-        selectedPage = 2
-        composeTestRule.waitForIdle()
-        // The first frame recomposes with the new page. The second frame starts the animation.
-        composeTestRule.mainClock.advanceTimeByFrame()
-        composeTestRule.mainClock.advanceTimeByFrame()
+        composeTestRule.startPageChange { selectedPage = 2 }
 
+        // 125 ms is halfway through the 250 ms animation.
         composeTestRule.mainClock.advanceTimeBy(125)
         composeTestRule.waitForIdle()
-        val midway = dots()
+        val midway = composeTestRule.dots(colors)
         assertTrue("dot 0 has started to shrink midway", midway[0].length < 4 * dotPx)
         assertTrue("dot 2 has not reached the active width midway", midway[2].length < 4 * dotPx)
 
@@ -124,19 +118,14 @@ class DotsIndicatorTest {
     @Test
     fun interrupted_animation_settles_on_the_new_page() {
         setIndicator()
-        composeTestRule.mainClock.autoAdvance = false
         val dotPx = size.dotSize.toPx()
         val width = composeTestRule.onNodeWithTag(IndicatorTag).getBoundsInRoot().width
 
-        selectedPage = 4
-        composeTestRule.waitForIdle()
-        // The first frame recomposes with the new page. The second frame starts the animation.
-        composeTestRule.mainClock.advanceTimeByFrame()
-        composeTestRule.mainClock.advanceTimeByFrame()
+        composeTestRule.startPageChange { selectedPage = 4 }
 
         composeTestRule.mainClock.advanceTimeBy(125)
         composeTestRule.waitForIdle()
-        val midway = dots()
+        val midway = composeTestRule.dots(colors)
         assertTrue("dot 0 has started to shrink midway", midway[0].length < 4 * dotPx)
 
         selectedPage = 1
@@ -192,22 +181,23 @@ class DotsIndicatorTest {
     fun position_half_gives_the_selected_dot_and_its_neighbour_the_same_width() {
         setPosition { 0.5f }
         val dotPx = size.dotSize.toPx()
-        // Each of the two dots keeps half of the extra active width: 16 + 48 / 2 = 40 px.
+        // Each of the two dots keeps half of the extra active width. At Medium, that is
+        // 16 + 48 / 2 = 40 px.
         val halfWidth = dotPx + (4 * dotPx - dotPx) / 2
 
-        assertEquals(listOf(halfWidth, halfWidth, dotPx, dotPx, dotPx), dotWidths())
+        assertEquals(listOf(halfWidth, halfWidth, dotPx, dotPx, dotPx), composeTestRule.dotWidths(colors))
     }
 
     @Test
     fun positions_on_both_sides_of_page_zero_draw_the_same_dots() {
         var position by mutableStateOf(PageCount - 0.5f)
         setPosition { position }
-        val beforeLastPage = dotWidths()
+        val beforeLastPage = composeTestRule.dotWidths(colors)
 
         position = -0.5f
         composeTestRule.waitForIdle()
 
-        assertEquals(beforeLastPage, dotWidths())
+        assertEquals(beforeLastPage, composeTestRule.dotWidths(colors))
         val dotPx = size.dotSize.toPx()
         val halfWidth = dotPx + (4 * dotPx - dotPx) / 2
         assertEquals(listOf(halfWidth, dotPx, dotPx, dotPx, halfWidth), beforeLastPage)
@@ -219,10 +209,11 @@ class DotsIndicatorTest {
         val dotPx = size.dotSize.toPx()
         val extraWidth = 4 * dotPx - dotPx
 
-        // Dot 0 has progress 0.25 (16 + 12 = 28 px) and dot 4 has progress 0.75 (16 + 36 = 52 px).
+        // Position 4.25 is 0.25 of the way from page 4 to page 0. At Medium, dot 0 has progress 0.25
+        // (16 + 12 = 28 px) and dot 4 has progress 0.75 (16 + 36 = 52 px).
         assertEquals(
             listOf(dotPx + extraWidth / 4, dotPx, dotPx, dotPx, dotPx + 3 * extraWidth / 4),
-            dotWidths(),
+            composeTestRule.dotWidths(colors),
         )
     }
 
@@ -230,12 +221,12 @@ class DotsIndicatorTest {
     fun position_nan_draws_like_position_zero() {
         var position by mutableStateOf(0f)
         setPosition { position }
-        val atZero = dotWidths()
+        val atZero = composeTestRule.dotWidths(colors)
 
         position = Float.NaN
         composeTestRule.waitForIdle()
 
-        assertEquals(atZero, dotWidths())
+        assertEquals(atZero, composeTestRule.dotWidths(colors))
         assertOnlyDotIsActive(index = 0)
     }
 
@@ -254,14 +245,9 @@ class DotsIndicatorTest {
         assertEquals("total width", 0f, bounds.width.value, Delta)
     }
 
-    private fun dots(): List<Run> = composeTestRule.capture().dots(colors)
-
-    /** Returns the width in pixels of each dot, from left to right. */
-    private fun dotWidths(): List<Int> = dots().map { it.length }
-
     private fun assertOnlyDotIsActive(index: Int) {
         val dotPx = size.dotSize.toPx()
-        val dots = dots()
+        val dots = composeTestRule.dots(colors)
         assertEquals("dot count", PageCount, dots.size)
         dots.forEachIndexed { i, run ->
             if (i == index) {
@@ -302,8 +288,9 @@ class DotsIndicatorTest {
     }
 
     /**
-     * Returns the width in dp from the spec: the inactive dots, one active dot of 4 dot sizes, and
-     * a gap between two dots.
+     * Returns the expected width in dp from the design: the inactive dots, one active dot of 4 dot
+     * sizes, and a gap between each pair of dots. It does not call [dotsIndicatorWidth], so the
+     * test checks that function too.
      */
     private fun expectedWidth(dotsSize: DotsIndicatorSize): Float =
         (PageCount - 1 + 4) * dotsSize.dotSize.value + (PageCount - 1) * dotsSize.gap.value

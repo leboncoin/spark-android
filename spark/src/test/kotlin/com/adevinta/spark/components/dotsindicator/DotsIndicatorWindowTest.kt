@@ -21,7 +21,6 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
-import com.adevinta.spark.components.dotsindicator.DotsIndicatorTokens.DefaultMaxVisibleDots
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorTokens.EdgeDotScale
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -30,7 +29,7 @@ import kotlin.test.assertFailsWith
 class DotsIndicatorWindowTest {
 
     private val pageCount = 20
-    private val maxVisibleDots = DefaultMaxVisibleDots
+    private val maxVisibleDots = DotsIndicatorDefaults.MaxVisibleDots
     private val epsilon = 0.001f
     private val tolerance = 0.01f
 

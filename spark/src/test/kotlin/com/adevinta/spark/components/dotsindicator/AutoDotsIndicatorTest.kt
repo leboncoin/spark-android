@@ -21,6 +21,7 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
+import androidx.compose.animation.core.snap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -46,6 +47,11 @@ import kotlin.test.assertFailsWith
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * Compose tests of the timer of [AutoDotsIndicator]. The tests call the internal function, so that
+ * they set `touchExplorationEnabled` without the system accessibility service. The test clock is
+ * stopped and each test advances it by hand, in whole frames, so that a call lands on a known frame.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [ShadowPixelCopy::class], sdk = [36], qualifiers = "xhdpi")
@@ -72,7 +78,7 @@ class AutoDotsIndicatorTest {
         advanceBy(Frame)
         assertEquals(listOf(1), calls, "one call at the interval")
 
-        // The caller ignored the call, so the timer must not fire again for the same page.
+        // The caller ignores the call, so the timer does not fire again for the same page.
         advanceBy(Interval * 2)
         assertEquals(listOf(1), calls)
     }
@@ -179,8 +185,9 @@ class AutoDotsIndicatorTest {
     fun page_change_restarts_the_full_interval() {
         setIndicator(writeBack = false)
 
-        // The change lands two frames before the first interval ends. In the last frame, the
-        // test clock runs the ending delay before the recomposition, so one frame is too late.
+        // The change lands two frames before the first interval ends. One frame before would be too
+        // late, because in the last frame the test clock runs the ending delay before the
+        // recomposition.
         advanceBy(Interval - Frame * 2)
         selectedPage = 2
         recompose()
@@ -202,7 +209,8 @@ class AutoDotsIndicatorTest {
         paused = true
         setIndicator(position = { 0.5f })
         val dotPx = DotsIndicatorSize.Medium.dotSize.toPx()
-        // Dots 0 and 1 each keep half of the extra active width. Dot 0 alone is active for page 0.
+        // The position 0.5 gives dots 0 and 1 half of the extra active width each. The selected
+        // page 0 alone would make dot 0 the only active dot.
         val halfWidth = dotPx + (4 * dotPx - dotPx) / 2
 
         assertEquals(listOf(halfWidth, halfWidth, dotPx), dotWidths())
@@ -220,7 +228,8 @@ class AutoDotsIndicatorTest {
 
     @Test
     fun position_does_not_change_the_pages_that_the_timer_requests() {
-        // The position stays on page 2, so a timer that read it would request page 0 first.
+        // The position stays on page 2, so a timer that read it would request page 0 first. The
+        // timer follows the selected page, so it requests page 1.
         setIndicator(loop = DotsIndicatorLoop.Restart, position = { 2f })
 
         advanceBy(Interval - Frame)
@@ -231,6 +240,34 @@ class AutoDotsIndicatorTest {
         repeat(2) { advanceOneStep() }
 
         assertEquals(listOf(1, 2, 0), calls)
+    }
+
+    @Test
+    fun auto_forwards_the_animation_spec() {
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.setContent {
+            DotsIndicatorTestContent(colors) {
+                DotsIndicator.Auto(
+                    pageCount = PageCount,
+                    selectedPage = selectedPage,
+                    interval = Interval,
+                    onPageChange = { page ->
+                        calls += page
+                        selectedPage = page
+                    },
+                    modifier = Modifier.testTag(IndicatorTag),
+                    animationSpec = snap(),
+                )
+            }
+        }
+        val dotPx = DotsIndicatorSize.Medium.dotSize.toPx()
+
+        advanceOneStep()
+        assertEquals(listOf(1), calls)
+
+        // With snap, the dots reach page 1 on the frame that starts the animation. The default spec
+        // is still at its start on that frame.
+        assertEquals(listOf(dotPx, 4 * dotPx, dotPx), dotWidths())
     }
 
     @Test
@@ -301,22 +338,23 @@ class AutoDotsIndicatorTest {
         composeTestRule.mainClock.advanceTimeByFrame()
     }
 
-    /** Ends one interval, then recomposes with the page that the callback wrote back. */
     private fun advanceOneStep() {
         advanceBy(Interval)
         recompose()
     }
 
-    /** Returns the width in pixels of each dot on the centre row, from left to right. */
+    /** Runs one frame, so that a pending recomposition or animation step applies before the capture. */
     private fun dotWidths(): List<Int> {
         composeTestRule.mainClock.advanceTimeByFrame()
-        return composeTestRule.capture().dots(colors).map { it.length }
+        return composeTestRule.dotWidths(colors)
     }
 
     private fun Dp.toPx(): Int = composeTestRule.toPx(this)
 
     private companion object {
         const val PageCount = 3
+
+        /** One frame of the test clock. */
         val Frame = 16.milliseconds
 
         // A whole number of frames, because the test clock advances by whole frames.

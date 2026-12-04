@@ -45,6 +45,11 @@ internal class DotsIndicatorDocumentationScreenshots {
     )
 
     @Test
+    fun default() = paparazzi.sparkDocSnapshot {
+        DotsIndicator.Default(pageCount = 5, selectedPage = 1)
+    }
+
+    @Test
     fun sizes() = paparazzi.sparkDocSnapshot {
         Rows {
             DotsIndicatorSize.entries.forEach { size ->

@@ -23,11 +23,11 @@ package com.adevinta.spark.components.dotsindicator
 
 import androidx.compose.ui.util.lerp
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorTokens.EdgeDotScale
+import kotlin.math.abs
 import kotlin.math.min
 
 /**
- * Throws an [IllegalArgumentException] when [maxVisibleDots] is less than 3 or even. The window
- * needs a centre slot for the active dot and one outer slot on each side.
+ * The window needs a centre slot for the active dot and one outer slot on each side.
  */
 internal fun requireValidMaxVisibleDots(maxVisibleDots: Int) {
     require(maxVisibleDots >= 3 && maxVisibleDots % 2 == 1) {
@@ -36,14 +36,18 @@ internal fun requireValidMaxVisibleDots(maxVisibleDots: Int) {
 }
 
 /**
- * The progress through the wrap segment `(pageCount - 1, pageCount)` at which the window start
- * jumps from the end window to the start window, and every dot has faded to 0.
+ * The progress through the wrap segment at which the window start jumps from the end window to the
+ * start window, and every dot has faded to 0.
+ *
+ * The wrap segment `(pageCount - 1, pageCount)` is the stretch of positions between the last page
+ * and page 0. Inside it, the end window fades out and the start window fades in, in the same slots,
+ * so the dots do not slide across the row.
  */
 private const val WrapMidpoint = 0.5f
 
 /**
- * Returns how far [position] is past the last page, toward the wrap back to page 0. The value is
- * in `(0, 1)` inside the wrap segment `(pageCount - 1, pageCount)` and 0 or less before it.
+ * The value is in `(0, 1)` inside the wrap segment `(pageCount - 1, pageCount)` and 0 or less
+ * before it.
  */
 private fun dotsIndicatorWrapProgress(position: Float, pageCount: Int): Float = position - (pageCount - 1)
 
@@ -61,8 +65,10 @@ private fun dotsIndicatorWrapProgress(position: Float, pageCount: Int): Float = 
  * does not slide across the row, because [dotsIndicatorDotScale] fades every dot to 0 at the
  * middle of the segment.
  *
- * Returns 0 when [pageCount] is [maxVisibleDots] or less. This function allocates nothing, so the
- * draw phase can call it on every frame.
+ * The start comes from [position] alone and the function stores no state. An animation, a swipe
+ * and a jump to a page therefore draw the same window for the same position.
+ *
+ * This function allocates nothing, so the draw phase can call it on every frame.
  */
 internal fun dotsIndicatorWindowStart(position: Float, pageCount: Int, maxVisibleDots: Int): Float {
     if (pageCount <= maxVisibleDots) return 0f
@@ -86,9 +92,6 @@ internal fun dotsIndicatorWindowStart(position: Float, pageCount: Int, maxVisibl
  * Inside the wrap segment `(pageCount - 1, pageCount)`, every dot of the end window shrinks to 0
  * over the first half of the segment, and every dot of the start window grows from 0 over the
  * second half, in the same slots.
- *
- * Returns 1 for every dot when [pageCount] is [maxVisibleDots] or less. This function allocates
- * nothing, so the draw phase can call it on every frame.
  */
 internal fun dotsIndicatorDotScale(index: Int, position: Float, pageCount: Int, maxVisibleDots: Int): Float {
     if (pageCount <= maxVisibleDots) return 1f
@@ -111,6 +114,6 @@ internal fun dotsIndicatorDotScale(index: Int, position: Float, pageCount: Int, 
         else -> lerp(endEdgeScale, 0f, slot - lastSlot)
     }
     val wrapProgress = dotsIndicatorWrapProgress(position = position, pageCount = pageCount).coerceIn(0f, 1f)
-    val wrapFade = if (wrapProgress < WrapMidpoint) 1f - 2f * wrapProgress else 2f * wrapProgress - 1f
+    val wrapFade = abs(1f - 2f * wrapProgress)
     return scale * wrapFade
 }

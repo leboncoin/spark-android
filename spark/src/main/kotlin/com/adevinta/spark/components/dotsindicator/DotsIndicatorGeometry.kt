@@ -29,13 +29,9 @@ import kotlin.math.abs
 import kotlin.math.min
 
 /**
- * Returns the total width of the indicator for [pageCount] dots.
- *
  * The width does not depend on the position. The dots always share one extra width of
  * `(ActiveDotWidthRatio - 1) * dotSize`, also when two dots split it during a transition. The
  * measured size then stays the same while the position animates.
- *
- * Returns 0 when [pageCount] is 0 or less.
  */
 internal fun dotsIndicatorWidth(pageCount: Int, dotSize: Float, gap: Float): Float {
     if (pageCount <= 0) return 0f
@@ -59,100 +55,37 @@ internal fun dotsIndicatorDotProgress(position: Float, index: Int, pageCount: In
     return (1f - min(distance, count - distance)).coerceIn(0f, 1f)
 }
 
-/**
- * Returns the width of one dot for its [progress] toward the active state.
- */
 internal fun dotsIndicatorDotWidth(dotSize: Float, progress: Float): Float =
     lerp(dotSize, ActiveDotWidthRatio * dotSize, progress)
 
 /**
- * Maps [position] into `0 until pageCount` with a floor modulo, and treats a position that is not
- * finite as 0.
+ * The draw phase wraps the position, so callers can pass a value outside `0 until pageCount`, such
+ * as a negative page, a looping pager index, or the `pageCount` that [animateToDotsIndicatorPage]
+ * animates to or from. A position of `pageCount` draws the same image as page 0.
  */
 internal fun wrapDotsIndicatorPosition(position: Float, pageCount: Int): Float =
-    // NaN.mod(n) is NaN, so check isFinite before the modulo.
+    // The modulo of NaN or an infinity is NaN, so check isFinite first.
     if (position.isFinite()) position.mod(pageCount.toFloat()) else 0f
-
-/**
- * Calls [block] once for each dot, in index order, with the geometry and the colour of the dot.
- *
- * This function is [forEachVisibleDot] with a window that holds every dot, so each dot is
- * [dotSize] high. The draw phase calls it on every frame, so it is inline and allocates no object
- * per dot.
- *
- * Every dot is [dotSize] high and has a corner radius of half [dotSize]. Only the width and the
- * colour change with [position]. The function maps [position] into `0 until pageCount` with a
- * floor modulo, so `pageCount - 0.5` and `-0.5` draw the same image. It treats a position that is
- * not finite as 0. It calls [block] for no dot when [pageCount] is 0 or less.
- *
- * When [isRtl] is true, the x axis is mirrored, so dot 0 sits at the right edge.
- *
- * @param pageCount the number of dots.
- * @param position the integer part is the selected page and the fraction is the progress toward
- * the next page.
- * @param dotSize the height of every dot and the width of an inactive dot, in pixels.
- * @param gap the space between two dots, in pixels.
- * @param activeColor the colour of a fully active dot.
- * @param inactiveColor the colour of a fully inactive dot.
- * @param isRtl whether the layout direction is right-to-left.
- * @param block receives the dot index, the left edge and the width in pixels, and the colour.
- */
-internal inline fun forEachDot(
-    pageCount: Int,
-    position: Float,
-    dotSize: Float,
-    gap: Float,
-    activeColor: Color,
-    inactiveColor: Color,
-    isRtl: Boolean,
-    block: (index: Int, left: Float, width: Float, color: Color) -> Unit,
-) {
-    forEachVisibleDot(
-        pageCount = pageCount,
-        maxVisibleDots = pageCount,
-        position = position,
-        dotSize = dotSize,
-        gap = gap,
-        activeColor = activeColor,
-        inactiveColor = inactiveColor,
-        isRtl = isRtl,
-    ) { index, left, _, width, _, color ->
-        block(index, left, width, color)
-    }
-}
 
 /**
  * Calls [block] once for each visible dot, in index order, with the bounds and the colour of the
  * dot. The draw phase calls it on every frame, so it is inline and allocates no object per dot.
  *
- * This function is the single source of the per-dot geometry. The total width is
- * [dotsIndicatorWidth] of `min(pageCount, maxVisibleDots)` dots. The function maps [position] into
- * `0 until pageCount` with [wrapDotsIndicatorPosition]. Each slot has the width of
- * [dotsIndicatorDotWidth] and the colour of [dotsIndicatorDotProgress]. It calls [block] for no
- * dot when [pageCount] is 0 or less.
+ * This function is the single source of the per-dot geometry.
  *
  * When [pageCount] is [maxVisibleDots] or less, every dot is visible at the full [dotSize] height.
- * Otherwise, only a window of [maxVisibleDots] slots is visible. The function takes the window
- * start from [dotsIndicatorWindowStart], and calls [block] for the dots in the window and for the
- * dot that enters or leaves it. [dotsIndicatorDotScale] scales the width and the height of each
- * dot, centred in its slot. A dot with a scale of 0 is not drawn.
+ * Otherwise, only a window of [maxVisibleDots] slots is visible, and the function calls [block] for
+ * the dots in the window and for the dot that enters or leaves it.
  *
  * The function keeps every dot inside `0..totalWidth`. A dot that enters or leaves the window
  * stays at the edge while it grows or shrinks, so the [androidx.compose.foundation.Canvas] needs
  * no clip.
  *
- * When [isRtl] is true, the x axis is mirrored, so dot 0 sits at the right edge.
- *
- * @param pageCount the number of pages.
- * @param maxVisibleDots the number of slots in the window. When [pageCount] is larger, it must be
- * an odd number of at least 3.
+ * @param maxVisibleDots the number of slots in the window. It must be an odd number of at least 3.
  * @param position the integer part is the selected page and the fraction is the progress toward
  * the next page.
  * @param dotSize the height of an unscaled dot and the width of an unscaled inactive dot, in pixels.
  * @param gap the space between two slots, in pixels.
- * @param activeColor the colour of a fully active dot.
- * @param inactiveColor the colour of a fully inactive dot.
- * @param isRtl whether the layout direction is right-to-left.
  * @param block receives the dot index, the left edge, the top edge, the width and the height in
  * pixels, and the colour.
  */
@@ -178,6 +111,7 @@ internal inline fun forEachVisibleDot(
     // The window start is never negative, so toInt is the floor.
     val firstIndex = windowStart.toInt()
     val firstFraction = windowStart - firstIndex
+    // One slot more than the window, for the dot that enters while the window slides.
     val lastIndex = min(pageCount - 1, firstIndex + maxVisibleDots)
     var slotLeft = 0f
     for (index in firstIndex..lastIndex) {
@@ -187,7 +121,6 @@ internal inline fun forEachVisibleDot(
             pageCount = pageCount,
         )
         val slotWidth = dotsIndicatorDotWidth(dotSize = dotSize, progress = progress)
-        // The first slot is the part of the window that has slid out.
         if (index == firstIndex) slotLeft = -firstFraction * (slotWidth + gap)
         val scale = dotsIndicatorDotScale(
             index = index,
