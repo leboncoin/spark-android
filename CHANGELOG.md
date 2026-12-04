@@ -2,6 +2,36 @@
 
 > For step-by-step migration code covering each breaking change, see [UPGRADING.md](UPGRADING.md).
 
+## [5.2.0](https://github.com/leboncoin/spark-android/compare/5.1.0...5.2.0) (2026-12-04)
+
+
+### Features
+
+* **build-logic:** add support for compileSdk optional minor API levels ([#2432](https://github.com/leboncoin/spark-android/issues/2432)) ([16730d4](https://github.com/leboncoin/spark-android/commit/16730d4adce1963d1b0295b2e17b6a875040f0e8))
+* **dots-indicator:** add Auto variant with timer ([#2463](https://github.com/leboncoin/spark-android/issues/2463)) ([0483e5d](https://github.com/leboncoin/spark-android/commit/0483e5dffe2ad4343ad12db93f78333eceb5a516))
+* **dots-indicator:** add DotsIndicator component ([#2452](https://github.com/leboncoin/spark-android/issues/2452)) ([4611a0d](https://github.com/leboncoin/spark-android/commit/4611a0d04a139e1a1266d1a219830d5773b9e44e))
+* **dots-indicator:** follow pager scroll and map infinite page index ([#2464](https://github.com/leboncoin/spark-android/issues/2464)) ([fecf139](https://github.com/leboncoin/spark-android/commit/fecf139f8e39913c66e81f8a81e8926bad1b7f07))
+* **dots-indicator:** window large page counts and shrink edge dots ([#2466](https://github.com/leboncoin/spark-android/issues/2466)) ([506742f](https://github.com/leboncoin/spark-android/commit/506742fd4acdb28a103c21cddd05b8277aa9716d))
+
+
+### Bug Fixes
+
+* **segmented-control:** clamp the animated indicator size to zero ([#2438](https://github.com/leboncoin/spark-android/issues/2438)) ([3c60d28](https://github.com/leboncoin/spark-android/commit/3c60d2882df3ba288d1e8ca7cfbdf9417c067e40))
+
+
+### Miscellaneous
+
+* **baseline:** regenerate baseline profiles ([#2430](https://github.com/leboncoin/spark-android/issues/2430)) ([3df3528](https://github.com/leboncoin/spark-android/commit/3df35286211a5131fe00162b5b247f6b29916a76))
+* **deps:** bump agp from 9.5.2 to 9.5.3 ([#2428](https://github.com/leboncoin/spark-android/issues/2428)) ([8a086a6](https://github.com/leboncoin/spark-android/commit/8a086a6cbc8b4c36ea3eec82eee128afaa50d4a4))
+* **deps:** bump androidx.lifecycle:lifecycle-runtime-compose from 2.11.0 to 2.11.1 ([#2456](https://github.com/leboncoin/spark-android/issues/2456)) ([73874e2](https://github.com/leboncoin/spark-android/commit/73874e22b0659011a9374841997df8f4b906af59))
+* **deps:** bump androidx.lifecycle:lifecycle-viewmodel from 2.11.0 to 2.11.1 ([#2461](https://github.com/leboncoin/spark-android/issues/2461)) ([1781802](https://github.com/leboncoin/spark-android/commit/1781802f306175fc18c42b39bdc8d856ec4dea85))
+* **deps:** bump compileSdk from 37 to 37.2 ([#2433](https://github.com/leboncoin/spark-android/issues/2433)) ([095d887](https://github.com/leboncoin/spark-android/commit/095d887a4e5a20045311860accb480a10f197da8))
+* **deps:** bump github/codeql-action from 4.39.4 to 4.39.5 in /.github/workflows ([#2435](https://github.com/leboncoin/spark-android/issues/2435)) ([2d85aac](https://github.com/leboncoin/spark-android/commit/2d85aacef67bb2a13bea06cee96dd779b8c0954a))
+* **deps:** bump gradle-wrapper from 9.9.2 to 9.9.3 ([#2436](https://github.com/leboncoin/spark-android/issues/2436)) ([882fc4d](https://github.com/leboncoin/spark-android/commit/882fc4dad8ecec108de9cee81a33cf62763876cc))
+* **deps:** bump the android-build-tools group with 4 updates ([#2454](https://github.com/leboncoin/spark-android/issues/2454)) ([e584ef2](https://github.com/leboncoin/spark-android/commit/e584ef2c9408e8789571699cdf59f9361f973050))
+* **deps:** bump the android-build-tools group with 5 updates ([#2429](https://github.com/leboncoin/spark-android/issues/2429)) ([89f0a07](https://github.com/leboncoin/spark-android/commit/89f0a07040775184ccbd38d0c4321d7a921cfd57))
+* **deps:** bump zizmorcore/zizmor-action from 0.8.1 to 0.9.2 in /.github/workflows ([#2426](https://github.com/leboncoin/spark-android/issues/2426)) ([bae3bfd](https://github.com/leboncoin/spark-android/commit/bae3bfd6a0b00b3f92147a54711b64efbda218f6))
+
 ## [5.1.0](https://github.com/leboncoin/spark-android/compare/5.0.1...5.1.0) (2026-11-24)
 
 
