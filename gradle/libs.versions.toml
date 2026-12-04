@@ -49,7 +49,7 @@ androidx-core = "androidx.core:core:1.19.1"
 androidx-graphics-shapes = "androidx.graphics:graphics-shapes:1.1.0"
 
 androidx-lifecycle-runtime-compose = "androidx.lifecycle:lifecycle-runtime-compose:2.11.1"
-androidx-lifecycle-runtime-testing = "androidx.lifecycle:lifecycle-runtime-testing:2.11.0"
+androidx-lifecycle-runtime-testing = "androidx.lifecycle:lifecycle-runtime-testing:2.11.1"
 androidx-lifecycle-viewmodel = "androidx.lifecycle:lifecycle-viewmodel:2.11.1"
 androidx-metrics =  "androidx.metrics:metrics-performance:1.0.0"
 
