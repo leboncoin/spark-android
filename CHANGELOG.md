@@ -2,6 +2,13 @@
 
 > For step-by-step migration code covering each breaking change, see [UPGRADING.md](UPGRADING.md).
 
+## [5.2.1](https://github.com/leboncoin/spark-android/compare/5.2.0...5.2.1) (2026-12-05)
+
+
+### Miscellaneous
+
+* **deps:** bump androidx.lifecycle:lifecycle-runtime-testing from 2.11.0 to 2.11.1 ([#2465](https://github.com/leboncoin/spark-android/issues/2465)) ([04c1d0e](https://github.com/leboncoin/spark-android/commit/04c1d0e046f81d964721304fd39985301545f0fe))
+
 ## [5.2.0](https://github.com/leboncoin/spark-android/compare/5.1.0...5.2.0) (2026-12-04)
 
 
