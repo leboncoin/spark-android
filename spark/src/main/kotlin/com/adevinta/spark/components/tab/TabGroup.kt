@@ -148,7 +148,6 @@ internal fun SparkTabGroup(
                 val maxEqualTabWidth = (tabRowWidth - oversizedTabs.sum()) / (tabCount - oversizedTabs.size)
                 tabWidthList = tabWidthList.map { maxOf(maxEqualTabWidth, it) }
             }
-            mutableListOf<Dp>()
             val tabPlaceables = tabMeasurables.mapIndexed { i, tab ->
                 tab.measure(
                     if (scrollable) {
