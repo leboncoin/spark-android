@@ -140,22 +140,18 @@ class ApplyStepTest {
 
     @Test
     fun `large positive delta does not overflow when clamped to range last`() {
-        // Int.MAX_VALUE - 1 + Int.MAX_VALUE would overflow without coerceIn.
-        // coerceIn runs on the already-computed sum, so the real question is
-        // whether (current + delta) wraps before coerceIn sees it.
-        // The implementation uses plain addition, so this test documents the
-        // current behaviour and will fail if the code ever silently overflows.
+        // (MAX-1) + MAX is larger than Int.MAX_VALUE, so plain Int addition wraps to a
+        // negative number. The sum is computed in Long, so the result clamps to range.last.
         val result = applyStep(current = Int.MAX_VALUE - 1, delta = Int.MAX_VALUE, range = 0..Int.MAX_VALUE)
-        // Overflow: (MAX-1) + MAX wraps to a negative number, coerceIn clamps to 0.
-        // Document this as the current behaviour so any future fix shows up as a test change.
-        assertEquals(0, result)
+        assertEquals(Int.MAX_VALUE, result)
     }
 
     @Test
     fun `large negative delta does not overflow when clamped to range first`() {
+        // (MIN+1) + MIN is smaller than Int.MIN_VALUE, so plain Int addition wraps to a
+        // positive number. The sum is computed in Long, so the result clamps to range.first.
         val result = applyStep(current = Int.MIN_VALUE + 1, delta = Int.MIN_VALUE, range = Int.MIN_VALUE..0)
-        // Similarly documents wrap-to-positive behaviour for negative overflow.
-        assertEquals(0, result)
+        assertEquals(Int.MIN_VALUE, result)
     }
 
     // endregion
