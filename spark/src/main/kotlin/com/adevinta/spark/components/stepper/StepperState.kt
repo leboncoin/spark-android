@@ -196,8 +196,12 @@ public fun rememberStepperInputState(
  * When current is null, snaps to range.first (no step applied).
  * When current is non-null, applies delta and coerces into range.
  */
-internal fun applyStep(current: Int?, delta: Int, range: IntRange): Int =
-    if (current == null) range.first else (current + delta).coerceIn(range)
+internal fun applyStep(current: Int?, delta: Int, range: IntRange): Int {
+    if (current == null) return range.first
+    // Add in Long so a large step cannot wrap around before the value is clamped to the range.
+    val sum = current.toLong() + delta.toLong()
+    return sum.coerceIn(range.first.toLong(), range.last.toLong()).toInt()
+}
 
 internal fun canIncrement(value: Int?, range: IntRange): Boolean =
     if (value == null) range.first < range.last else value < range.last
