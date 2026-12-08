@@ -67,6 +67,8 @@ internal class SparkDokkaPlugin : Plugin<Project> {
                     file("art/logo-icon.svg"), // https://kotlinlang.org/docs/dokka-html.html#change-the-logo
                     *rootDir.resolve("art").recursiveAssets(),
                     *rootDir.resolve("spark-screenshot-testing/src/test/snapshots/images").recursiveAssets(),
+                    // Animated PNG screenshots, published next to the still images in `images/`
+                    *rootDir.resolve("spark-screenshot-testing/src/test/snapshots/videos").recursiveAssets(),
                 )
                 footerMessage.set("© ${Year.now().value} Adevinta")
             }

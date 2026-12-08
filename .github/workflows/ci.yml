@@ -46,6 +46,7 @@ jobs:
       - run: ./gradlew dependencyGuard --quiet
       - run: ./gradlew spotlessCheck
       - run: ./gradlew checkKotlinAbi
+      - run: ./gradlew checkBom
 
   build:
     name: 👷 Build
@@ -141,7 +142,7 @@ jobs:
         run: git lfs pull --include="**/generated/baselineProfiles/*.txt"
       - name: 🕵️ Lint
         id: lint
-        run: ./gradlew :spark:lintRelease :spark-screenshot-testing:lintRelease :catalog:lintRelease :spark-lint:lint --continue
+        run: ./gradlew :spark:lintRelease :spark-screenshot-testing:lintRelease :catalog:lintRelease :spark-catalog:lintRelease :spark-lint:lint --continue
       - name: 📦 Archive Lint reports
         if: ${{ always() && contains(fromJSON('["success", "failure"]'), steps.lint.outcome) }}
         uses: $/.github/actions/archive-lint-reports
@@ -152,21 +153,21 @@ jobs:
 
       - name: Analyze SARIF report for spark module
         if: ${{ always() && hashFiles('spark/**/*.sarif') != '' }}
-        uses: github/codeql-action/upload-sarif@v4.39.1
+        uses: github/codeql-action/upload-sarif@v4.39.5
         with:
           sarif_file: ./spark/
           category: spark
 
       - name: Analyze SARIF report for spark-screenshot-testing module
         if: ${{ always() && hashFiles('spark-screenshot-testing/**/*.sarif') != '' }}
-        uses: github/codeql-action/upload-sarif@v4.39.1
+        uses: github/codeql-action/upload-sarif@v4.39.5
         with:
           sarif_file: ./spark-screenshot-testing/
           category: spark-screenshot-testing
 
       - name: Analyze SARIF report for catalog module
         if: ${{ always() && hashFiles('catalog/**/*.sarif') != '' }}
-        uses: github/codeql-action/upload-sarif@v4.39.1
+        uses: github/codeql-action/upload-sarif@v4.39.5
         with:
           sarif_file: ./catalog/
           category: catalog
@@ -185,7 +186,7 @@ jobs:
       - uses: $/.github/actions/setup-gradle-properties
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.14'
           cache: pip
           cache-dependency-path: .github/requirements.txt
       - run: pip install -r .github/requirements.txt

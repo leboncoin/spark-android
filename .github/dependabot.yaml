@@ -11,6 +11,8 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    cooldown:
+      default-days: 0 # zizmor: ignore[dependabot-cooldown]
     registries: "*"
     labels: [ ]
     groups:
@@ -20,6 +22,7 @@ updates:
           - com.android.tools.build:*
           - com.android.tools.lint:*
           - com.android.application
+          - com.android.kotlin.multiplatform.library
           - com.android.library
           - com.android.lint
           - com.android.settings

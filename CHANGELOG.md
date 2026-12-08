@@ -2,6 +2,148 @@
 
 > For step-by-step migration code covering each breaking change, see [UPGRADING.md](UPGRADING.md).
 
+## [5.2.0](https://github.com/leboncoin/spark-android/compare/5.1.0...5.2.0) (2026-12-04)
+
+
+### Features
+
+* **build-logic:** add support for compileSdk optional minor API levels ([#2432](https://github.com/leboncoin/spark-android/issues/2432)) ([16730d4](https://github.com/leboncoin/spark-android/commit/16730d4adce1963d1b0295b2e17b6a875040f0e8))
+* **dots-indicator:** add Auto variant with timer ([#2463](https://github.com/leboncoin/spark-android/issues/2463)) ([0483e5d](https://github.com/leboncoin/spark-android/commit/0483e5dffe2ad4343ad12db93f78333eceb5a516))
+* **dots-indicator:** add DotsIndicator component ([#2452](https://github.com/leboncoin/spark-android/issues/2452)) ([4611a0d](https://github.com/leboncoin/spark-android/commit/4611a0d04a139e1a1266d1a219830d5773b9e44e))
+* **dots-indicator:** follow pager scroll and map infinite page index ([#2464](https://github.com/leboncoin/spark-android/issues/2464)) ([fecf139](https://github.com/leboncoin/spark-android/commit/fecf139f8e39913c66e81f8a81e8926bad1b7f07))
+* **dots-indicator:** window large page counts and shrink edge dots ([#2466](https://github.com/leboncoin/spark-android/issues/2466)) ([506742f](https://github.com/leboncoin/spark-android/commit/506742fd4acdb28a103c21cddd05b8277aa9716d))
+
+
+### Bug Fixes
+
+* **segmented-control:** clamp the animated indicator size to zero ([#2438](https://github.com/leboncoin/spark-android/issues/2438)) ([3c60d28](https://github.com/leboncoin/spark-android/commit/3c60d2882df3ba288d1e8ca7cfbdf9417c067e40))
+
+
+### Miscellaneous
+
+* **baseline:** regenerate baseline profiles ([#2430](https://github.com/leboncoin/spark-android/issues/2430)) ([3df3528](https://github.com/leboncoin/spark-android/commit/3df35286211a5131fe00162b5b247f6b29916a76))
+* **deps:** bump agp from 9.5.2 to 9.5.3 ([#2428](https://github.com/leboncoin/spark-android/issues/2428)) ([8a086a6](https://github.com/leboncoin/spark-android/commit/8a086a6cbc8b4c36ea3eec82eee128afaa50d4a4))
+* **deps:** bump androidx.lifecycle:lifecycle-runtime-compose from 2.11.0 to 2.11.1 ([#2456](https://github.com/leboncoin/spark-android/issues/2456)) ([73874e2](https://github.com/leboncoin/spark-android/commit/73874e22b0659011a9374841997df8f4b906af59))
+* **deps:** bump androidx.lifecycle:lifecycle-viewmodel from 2.11.0 to 2.11.1 ([#2461](https://github.com/leboncoin/spark-android/issues/2461)) ([1781802](https://github.com/leboncoin/spark-android/commit/1781802f306175fc18c42b39bdc8d856ec4dea85))
+* **deps:** bump compileSdk from 37 to 37.2 ([#2433](https://github.com/leboncoin/spark-android/issues/2433)) ([095d887](https://github.com/leboncoin/spark-android/commit/095d887a4e5a20045311860accb480a10f197da8))
+* **deps:** bump github/codeql-action from 4.39.4 to 4.39.5 in /.github/workflows ([#2435](https://github.com/leboncoin/spark-android/issues/2435)) ([2d85aac](https://github.com/leboncoin/spark-android/commit/2d85aacef67bb2a13bea06cee96dd779b8c0954a))
+* **deps:** bump gradle-wrapper from 9.9.2 to 9.9.3 ([#2436](https://github.com/leboncoin/spark-android/issues/2436)) ([882fc4d](https://github.com/leboncoin/spark-android/commit/882fc4dad8ecec108de9cee81a33cf62763876cc))
+* **deps:** bump the android-build-tools group with 4 updates ([#2454](https://github.com/leboncoin/spark-android/issues/2454)) ([e584ef2](https://github.com/leboncoin/spark-android/commit/e584ef2c9408e8789571699cdf59f9361f973050))
+* **deps:** bump the android-build-tools group with 5 updates ([#2429](https://github.com/leboncoin/spark-android/issues/2429)) ([89f0a07](https://github.com/leboncoin/spark-android/commit/89f0a07040775184ccbd38d0c4321d7a921cfd57))
+* **deps:** bump zizmorcore/zizmor-action from 0.8.1 to 0.9.2 in /.github/workflows ([#2426](https://github.com/leboncoin/spark-android/issues/2426)) ([bae3bfd](https://github.com/leboncoin/spark-android/commit/bae3bfd6a0b00b3f92147a54711b64efbda218f6))
+
+## [5.1.0](https://github.com/leboncoin/spark-android/compare/5.0.1...5.1.0) (2026-11-24)
+
+
+### Features
+
+* **chips:** add sizeAnimationSpec to opt out of the size animation ([#2419](https://github.com/leboncoin/spark-android/issues/2419)) ([e086276](https://github.com/leboncoin/spark-android/commit/e086276764a80c540910ea1d2f0079df2bd1d53f))
+* **icons:** update icons ([#2400](https://github.com/leboncoin/spark-android/issues/2400)) ([db1f831](https://github.com/leboncoin/spark-android/commit/db1f8310939c4325e3a0e9e6f981288328788e25))
+* **toggles:** add SelectionCard variant for checkbox, radio and switch ([#2418](https://github.com/leboncoin/spark-android/issues/2418)) ([ae12512](https://github.com/leboncoin/spark-android/commit/ae12512f4acfa4a60d702b5771034199b5dc8fbe))
+
+
+### Bug Fixes
+
+* **build:** resolve ciUnitTest task dependencies lazily ([#2407](https://github.com/leboncoin/spark-android/issues/2407)) ([3d9cd57](https://github.com/leboncoin/spark-android/commit/3d9cd57e29f3a7d495fd0b73fb9adabdb3f08dd5))
+* invalid link in `release-please-config.js` ([#2414](https://github.com/leboncoin/spark-android/issues/2414)) ([d011391](https://github.com/leboncoin/spark-android/commit/d011391bcb4bdb38daf69fbb9a273874a90fa0f1))
+
+
+### Miscellaneous
+
+* **baseline:** regenerate baseline profiles ([#2408](https://github.com/leboncoin/spark-android/issues/2408)) ([9815b4c](https://github.com/leboncoin/spark-android/commit/9815b4c26d2330f57784c77013179de1cb1b45e6))
+* **deps:** bump actions/setup-node from 6 to 7 in /.github/workflows ([#2073](https://github.com/leboncoin/spark-android/issues/2073)) ([fe1e469](https://github.com/leboncoin/spark-android/commit/fe1e469d8c77185ca9dffa4f9edad959f0d4f407))
+* **deps:** bump agp from 9.4.1 to 9.5.2 ([#2410](https://github.com/leboncoin/spark-android/issues/2410)) ([b589bb7](https://github.com/leboncoin/spark-android/commit/b589bb743819b266096278c928a0fd3b3b09ae51))
+* **deps:** bump com.diffplug.spotless from 8.11.0 to 8.12.0 ([#2417](https://github.com/leboncoin/spark-android/issues/2417)) ([4439e5c](https://github.com/leboncoin/spark-android/commit/4439e5c57c06897ca76897b862452b0d41a49a42))
+* **deps:** bump filekit from 0.17.0 to 0.17.1 ([#2409](https://github.com/leboncoin/spark-android/issues/2409)) ([cee4dcd](https://github.com/leboncoin/spark-android/commit/cee4dcd61e94529ae409e67c8a8b245ebd631b55))
+* **deps:** bump github/codeql-action from 4.39.3 to 4.39.4 in /.github/workflows ([#2416](https://github.com/leboncoin/spark-android/issues/2416)) ([0d427d3](https://github.com/leboncoin/spark-android/commit/0d427d3c1777d5297474c7ce85e09a46167c8770))
+* **deps:** bump gradle-wrapper from 9.9.0 to 9.9.1 ([#2395](https://github.com/leboncoin/spark-android/issues/2395)) ([b8f7277](https://github.com/leboncoin/spark-android/commit/b8f7277b589739adca84d6f7446b95ff598bc683))
+* **deps:** bump gradle-wrapper from 9.9.1 to 9.9.2 ([#2412](https://github.com/leboncoin/spark-android/issues/2412)) ([916c3d5](https://github.com/leboncoin/spark-android/commit/916c3d53c5154cb2929329b4476be74b29e0548d))
+* **deps:** bump org.jetbrains.kotlinx:kotlinx-serialization-json from 1.12.0 to 1.13.0 ([#2396](https://github.com/leboncoin/spark-android/issues/2396)) ([226837f](https://github.com/leboncoin/spark-android/commit/226837fb7ba737851458db7fed148ce0b9896e36))
+* **deps:** bump org.robolectric:robolectric from 4.17 to 4.18 ([#2402](https://github.com/leboncoin/spark-android/issues/2402)) ([e3acd07](https://github.com/leboncoin/spark-android/commit/e3acd077bf095410e8c4e8c23cc866363cbc823c))
+* **deps:** bump org.robolectric:robolectric from 4.18 to 4.18.1 ([#2413](https://github.com/leboncoin/spark-android/issues/2413)) ([30ee45e](https://github.com/leboncoin/spark-android/commit/30ee45e638dcdba33da566ffb84b2faad354f73c))
+* **divider:** remove ConstraintLayout dependency ([#2166](https://github.com/leboncoin/spark-android/issues/2166)) ([9f89392](https://github.com/leboncoin/spark-android/commit/9f893928148ec608c3d19ec047c411d44394bb62))
+
+
+### Refactoring
+
+* **catalog:** move R8 keep rules to spark-catalog consumer rules ([#2406](https://github.com/leboncoin/spark-android/issues/2406)) ([007d005](https://github.com/leboncoin/spark-android/commit/007d005829f19dfd1d885c7cb3090a5b52ce19c8))
+* **lint:** replace `@SuppressLint` usages by `@Suppress` ([#2405](https://github.com/leboncoin/spark-android/issues/2405)) ([1a86896](https://github.com/leboncoin/spark-android/commit/1a86896cfdc6d843ec6c19944676fc89378e6316))
+
+## [5.0.1](https://github.com/leboncoin/spark-android/compare/5.0.0...5.0.1) (2026-11-16)
+
+
+### Bug Fixes
+
+* **catalog:** catalog is not in bom forcing an explicit version ([#2399](https://github.com/leboncoin/spark-android/issues/2399)) ([1916b49](https://github.com/leboncoin/spark-android/commit/1916b49bb8be32dccaa3b403489eaf6de377045a))
+* **ci:** upgrade python dependencies as v3.9 is not available anymore in GHA ([#2397](https://github.com/leboncoin/spark-android/issues/2397)) ([8c234ea](https://github.com/leboncoin/spark-android/commit/8c234eaa70e6537e9340a0e22c8d8533c41d0451))
+
+## [5.0.0](https://github.com/leboncoin/spark-android/compare/4.3.2...5.0.0) (2026-11-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* **typography:** use one variable Nunito Sans family on all targets ([#2392](https://github.com/leboncoin/spark-android/issues/2392))
+
+### Features
+
+* **catalog:** extract the catalog into the spark-catalog library ([#2305](https://github.com/leboncoin/spark-android/issues/2305)) ([66bcdfe](https://github.com/leboncoin/spark-android/commit/66bcdfe1bd34ceb91c12e7d0487087cffb201465))
+
+
+### Bug Fixes
+
+* **build:** guard the Android classpath of KMP library modules ([#2393](https://github.com/leboncoin/spark-android/issues/2393)) ([fd9567d](https://github.com/leboncoin/spark-android/commit/fd9567d3443f7d45577f03a0c80eeaa4e8aa8efa))
+* **build:** swap crossed compose-runtime and compose-ui aliases ([#2390](https://github.com/leboncoin/spark-android/issues/2390)) ([03bf5d5](https://github.com/leboncoin/spark-android/commit/03bf5d54b8ded50ca1a7de64c773395c2f1635b2))
+* **core:** refresh annotated string colours on theme change ([#2391](https://github.com/leboncoin/spark-android/issues/2391)) ([c3e5c0d](https://github.com/leboncoin/spark-android/commit/c3e5c0dad7bc1234ef67cac16f8802151dd16ba9))
+* **typography:** use one variable Nunito Sans family on all targets ([#2392](https://github.com/leboncoin/spark-android/issues/2392)) ([56f4575](https://github.com/leboncoin/spark-android/commit/56f45759cf278bafe8726292e6c5b75dc0ebd1b0))
+
+
+### Miscellaneous
+
+* **baseline:** regenerate baseline profiles ([#2381](https://github.com/leboncoin/spark-android/issues/2381)) ([43dce01](https://github.com/leboncoin/spark-android/commit/43dce0100e6ff7aa0ae3081670b3c9fd99a7e968))
+* **deps:** bump com.diffplug.spotless from 8.10.4 to 8.11.0 ([#2379](https://github.com/leboncoin/spark-android/issues/2379)) ([65cd82a](https://github.com/leboncoin/spark-android/commit/65cd82a18bdd51a89800325ddf70876c745e743a))
+* **deps:** bump dokka from 2.2.0 to 2.3.0 ([#2384](https://github.com/leboncoin/spark-android/issues/2384)) ([310beec](https://github.com/leboncoin/spark-android/commit/310beecccfb97fa001f973bed2d0f90a469ffca2))
+* **deps:** bump gradle-wrapper from 9.8.2 to 9.9.0 ([#2387](https://github.com/leboncoin/spark-android/issues/2387)) ([fa2babd](https://github.com/leboncoin/spark-android/commit/fa2babd4834fa78c7acf08b63e44b8c6d2a44228))
+
+
+### Refactoring
+
+* fix unresolved KDoc links and remove stale [@param](https://github.com/param) tags ([#2389](https://github.com/leboncoin/spark-android/issues/2389)) ([9f24740](https://github.com/leboncoin/spark-android/commit/9f2474091d073400a656b662a9f8b235512d3cc2))
+
+
+### Documentation
+
+* **upgrading:** add the 5.0 guide for the Nunito Sans font move ([#2394](https://github.com/leboncoin/spark-android/issues/2394)) ([f631add](https://github.com/leboncoin/spark-android/commit/f631addfc1f3e586825a912c8938e4d25e691b74))
+
+## [4.3.2](https://github.com/leboncoin/spark-android/compare/4.3.1...4.3.2) (2026-11-09)
+
+
+### Bug Fixes
+
+* **catalog:** use one dark mode rule and reset night mode for System ([#2367](https://github.com/leboncoin/spark-android/issues/2367)) ([1a73621](https://github.com/leboncoin/spark-android/commit/1a7362138a4ffd49c5c80183bcb71ccfddb52b81))
+* **image:** stop reporting zero-sized constraints as an undefined size ([#2377](https://github.com/leboncoin/spark-android/issues/2377)) ([3079c48](https://github.com/leboncoin/spark-android/commit/3079c4828bdf928277513afb006c84017482bda6))
+* **rating:** read current callback and width in drag handler ([#2369](https://github.com/leboncoin/spark-android/issues/2369)) ([1025901](https://github.com/leboncoin/spark-android/commit/102590137d9b17dc02e9e64ea2d113fa2a5a5533))
+* **segmented-control:** clamp segment width to zero on narrow constraints ([#2371](https://github.com/leboncoin/spark-android/issues/2371)) ([c33b495](https://github.com/leboncoin/spark-android/commit/c33b495493708febf1f92d0e1d98ec4815d0830d))
+* **stepper:** re-sync input text after a clamped commit ([#2365](https://github.com/leboncoin/spark-android/issues/2365)) ([279760f](https://github.com/leboncoin/spark-android/commit/279760fb9ba746282f1ae031a756c451ea3d0228))
+* **textfield:** clamp the remaining intrinsic width to zero next to the addons ([#2373](https://github.com/leboncoin/spark-android/issues/2373)) ([d84fd2f](https://github.com/leboncoin/spark-android/commit/d84fd2fa576c75c4a8a0bb90eaeece38b7dbbe89))
+
+
+### Miscellaneous
+
+* **deps:** bump androidx.test.uiautomator:uiautomator from 2.4.0 to 2.4.1 ([#2386](https://github.com/leboncoin/spark-android/issues/2386)) ([29e0e86](https://github.com/leboncoin/spark-android/commit/29e0e865c9988e382ec24078ca338bcaa00916d0))
+* **deps:** bump com.composables:composeunstyled-disclosure from 2.10.1 to 2.10.2 ([#2361](https://github.com/leboncoin/spark-android/issues/2361)) ([a8ef9c2](https://github.com/leboncoin/spark-android/commit/a8ef9c23da42419253de6f0eb0179ea8add1198e))
+* **deps:** bump filekit from 0.16.0 to 0.17.0 ([#2360](https://github.com/leboncoin/spark-android/issues/2360)) ([7570216](https://github.com/leboncoin/spark-android/commit/757021645cd7f34ac9df7887819aac5eee530e56))
+* **deps:** bump github/codeql-action from 4.39.1 to 4.39.2 in /.github/workflows ([#2378](https://github.com/leboncoin/spark-android/issues/2378)) ([1ab4807](https://github.com/leboncoin/spark-android/commit/1ab48077099c2cb52b93489133bdd9eeaeec9c44))
+* **deps:** bump github/codeql-action from 4.39.2 to 4.39.3 in /.github/workflows ([#2385](https://github.com/leboncoin/spark-android/issues/2385)) ([fbddf7f](https://github.com/leboncoin/spark-android/commit/fbddf7fb4ddaeeb5da04306880d76c6a2d8eaa0d))
+* **deps:** bump gradle/actions/setup-gradle from 6.4.0 to 6.4.1 in /.github/actions/setup-gradle ([#2362](https://github.com/leboncoin/spark-android/issues/2362)) ([46ec032](https://github.com/leboncoin/spark-android/commit/46ec03201b2b1f751543f8eb0e5ada4e70abd608))
+* **deps:** bump toshimaru/auto-author-assign from 3.1.0 to 3.1.1 in /.github/workflows ([#2368](https://github.com/leboncoin/spark-android/issues/2368)) ([5b11d29](https://github.com/leboncoin/spark-android/commit/5b11d29ce193e22a764d16c5a1fdf962eb582ef5))
+* **deps:** bump zizmorcore/zizmor-action from 0.8.0 to 0.8.1 in /.github/workflows ([#2375](https://github.com/leboncoin/spark-android/issues/2375)) ([8c307c6](https://github.com/leboncoin/spark-android/commit/8c307c612786163705cf49e11ad808b3b7827cd2))
+
+
+### Refactoring
+
+* **catalog:** remove kotlin-reflect dependency ([#2382](https://github.com/leboncoin/spark-android/issues/2382)) ([a17a4f1](https://github.com/leboncoin/spark-android/commit/a17a4f133e7c5f9e524970201896519091f9779c))
+* **catalog:** remove ui-test dependency from catalog app ([#2374](https://github.com/leboncoin/spark-android/issues/2374)) ([7c5d25a](https://github.com/leboncoin/spark-android/commit/7c5d25a4b5acf5e16f677dd209be76759cfd9d34))
+
 ## [4.3.1](https://github.com/leboncoin/spark-android/compare/4.3.0...4.3.1) (2026-11-03)
 
 

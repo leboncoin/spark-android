@@ -24,7 +24,6 @@
 
 package com.adevinta.spark.components.scaffold
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -47,10 +46,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.adevinta.spark.PreviewTheme
 import com.adevinta.spark.SparkTheme
+import com.adevinta.spark.components.appbar.NavigationBar
 import com.adevinta.spark.components.appbar.TopAppBar
 import com.adevinta.spark.components.buttons.ExtendedFloatingActionButton
+import com.adevinta.spark.components.buttons.FloatingActionButton
 import com.adevinta.spark.components.icons.Icon
 import com.adevinta.spark.components.icons.IconButton
+import com.adevinta.spark.components.snackbars.SnackbarHost
 import com.adevinta.spark.components.surface.Surface
 import com.adevinta.spark.components.text.Text
 import com.adevinta.spark.icons.BurgerMenu
@@ -88,7 +90,7 @@ import androidx.compose.material3.Scaffold as MaterialScaffold
  * properly offset top and bottom bars. If using `Modifier.verticalScroll`, apply this modifier to
  * the child of the scroll, and not on the scroll itself.
  */
-@SuppressLint("MaterialComposableHasSparkReplacement") // We're wrapping the material component
+@Suppress("MaterialComposableHasSparkReplacement") // We're wrapping the material component
 @Composable
 public fun Scaffold(
     modifier: Modifier = Modifier,

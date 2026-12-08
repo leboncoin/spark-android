@@ -229,10 +229,10 @@ spark/src/main/kotlin/com/adevinta/spark/components/card/
 spark-screenshot-testing/src/test/kotlin/com/adevinta/spark/components/card/
 └── CardScreenshot.kt
 
-catalog/src/main/kotlin/com/adevinta/spark/catalog/configurator/samples/card/
+spark-catalog/src/main/kotlin/com/adevinta/spark/catalog/configurator/samples/card/
 └── CardConfigurator.kt
 
-catalog/src/main/kotlin/com/adevinta/spark/catalog/examples/samples/card/
+spark-catalog/src/main/kotlin/com/adevinta/spark/catalog/examples/samples/card/
 └── CardExamples.kt
 ```
 
@@ -311,6 +311,8 @@ Reference the generated images in the component's `.md` file using the relative 
 ```
 
 The image filename follows Paparazzi's convention: `<package>_<ClassName>_<testMethodName>.png`. Unlike regression screenshots, **documentation screenshots should be committed** — they are referenced directly by the `.md` files and must be present in the repository.
+
+To show motion, record an animation with `paparazzi.gif(paparazzi.gifView { ... }, start = 0, end = 600, fps = 60)` in a `*AnimationScreenshot` class, as `DotsIndicatorAnimationScreenshot` does. Paparazzi writes an animated PNG to `snapshots/videos/`, and Dokka publishes it next to the still images. Link it with the same `../../images/<package>_<ClassName>_<testMethodName>.png` path.
 
 #### Running Screenshot Tests
 
@@ -436,7 +438,7 @@ Each component must provide interactive examples that demonstrate core functiona
 
 ### Registering Components
 
-Add your component to the central registry ([see](https://github.com/leboncoin/spark-android/blob/f108bfd6ce313005eb2ff9fa563345497829b5f1/catalog/src/main/kotlin/com/adevinta/spark/catalog/model/Components.kt#L387-L398))
+Add your component to the central registry in [Components.kt](../spark-catalog/src/main/kotlin/com/adevinta/spark/catalog/model/Components.kt).
 
 Set `illustration` and `illustrationLarge` on the `Component` entry. To export the images from Figma and add them to the catalog.
 
@@ -557,6 +559,21 @@ Alternatively, use the `🔎 Lint` run configuration.
 ./gradlew updateKotlinAbi
 ```
 
+### BOM Check
+
+> [!WARNING]
+> A new published module fails the build until you list it in two places. Add the module path to `SparkPublication.publishedModules` and add a constraint to the BOM. The build fails at configuration for the first, and `checkBom` fails for the second.
+
+```kotlin
+// build-logic/src/main/kotlin/com/adevinta/spark/SparkPublication.kt
+":spark-new-module",
+
+// spark-bom/build.gradle.kts
+api("com.adevinta.spark:spark-new-module:$version")
+```
+
+Run `./gradlew checkBom` to verify. The `check` task and CI run it. See [Publish a new module](../RELEASING.md#publish-a-new-module) for the full steps.
+
 ### Architecture Compliance
 
 All components must adhere to established architectural patterns:
@@ -676,7 +693,7 @@ To test your implementation locally:
 ./gradlew publishToMavenLocal -Pversion=x.x.x-SNAPSHOT
 
 # Use in your project with mavenLocal() repository
-implementation 'com.adevinta.spark:spark-android:x.x.x-SNAPSHOT'
+implementation 'com.adevinta.spark:spark:x.x.x-SNAPSHOT'
 ```
 
 ### API Documentation Generation
@@ -684,7 +701,7 @@ implementation 'com.adevinta.spark:spark-android:x.x.x-SNAPSHOT'
 Generate comprehensive API documentation:
 
 ```bash
-./gradlew dokkaHtmlMultiModule --no-configuration-cache
+./gradlew dokkaGeneratePublicationHtml
 ```
 
 Documentation will be generated in the `build/dokka` folder and you can then preview it locally.
@@ -710,7 +727,7 @@ Before submitting a PR, ensure:
 | Resource Type | Location |
 |---------------|----------|
 | **Design specifications** | [Spark Design Guidelines](https://spark.adevinta.com) |
-| **Implementation examples** | Existing components in `/catalog/src/main/kotlin/com/adevinta/spark/catalog/examples/samples/` |
+| **Implementation examples** | Existing components in `/spark-catalog/src/main/kotlin/com/adevinta/spark/catalog/examples/samples/` |
 | **API patterns** | Component files (Button, TextField, etc.) |
 
 ### 💬 Support Channels
