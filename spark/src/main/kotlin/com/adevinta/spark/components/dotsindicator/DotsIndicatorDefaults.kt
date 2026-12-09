@@ -21,31 +21,50 @@
  */
 package com.adevinta.spark.components.dotsindicator
 
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.unit.Dp
 import com.adevinta.spark.ExperimentalSparkApi
 
 /**
- * Default behaviours of [DotsIndicator]. The design values are in [DotsIndicatorTokens].
+ * Default values of [DotsIndicator]. The design values are in [DotsIndicatorTokens].
  */
 @ExperimentalSparkApi
 public object DotsIndicatorDefaults {
 
+    /** The default [DotsIndicatorIntent] of every [DotsIndicator] variant. */
+    public val Intent: DotsIndicatorIntent = DotsIndicatorIntent.Support
+
+    /** The default [DotsIndicatorSize] of every [DotsIndicator] variant. */
+    public val Size: DotsIndicatorSize = DotsIndicatorSize.Medium
+
+    /** The default [DotsIndicatorLoop] of [DotsIndicator.Auto]. */
+    public val Loop: DotsIndicatorLoop = DotsIndicatorLoop.Stop
+
     /**
-     * [AnimationSpec] used when the selected page changes. It lasts
-     * [DotsIndicatorTokens.PositionAnimationDurationMillis].
+     * The default `maxVisibleDots` of every [DotsIndicator] variant, that is the number of dots in
+     * the window. It is an odd number of at least 3.
      */
-    internal val PositionAnimationSpec: AnimationSpec<Float> = tween(
+    public val MaxVisibleDots: Int = DotsIndicatorTokens.DefaultMaxVisibleDots
+
+    /**
+     * The default `animationSpec` of [DotsIndicator.Default] with a `selectedPage` index and of
+     * [DotsIndicator.Auto]. It animates the position when the selected page changes. It does not
+     * overshoot.
+     *
+     * A custom spec must be a [FiniteAnimationSpec], so the type rejects `infiniteRepeatable`.
+     *
+     * Use it when you animate the position yourself and pass it to the overload of
+     * [DotsIndicator.Default] that takes a `position` lambda, for example for a programmatic jump
+     * to a page. The duration and the easing then match a `selectedPage` index.
+     *
+     * The overload with a `selectedPage` index wraps across the end of the row by itself when the
+     * indicator is windowed. A `position` caller gets the same fade by passing the unwrapped
+     * position, such as `pageCount` for page 0, because the indicator applies the floor modulo in
+     * the draw phase.
+     */
+    public val PositionAnimationSpec: FiniteAnimationSpec<Float> = tween(
         durationMillis = DotsIndicatorTokens.PositionAnimationDurationMillis,
         easing = FastOutSlowInEasing,
     )
-
-    /** Gap between two dots of [size], read from the gap tokens of [DotsIndicatorTokens]. */
-    internal fun gap(size: DotsIndicatorSize): Dp = when (size) {
-        DotsIndicatorSize.Small -> DotsIndicatorTokens.SmallGap
-        DotsIndicatorSize.Medium -> DotsIndicatorTokens.MediumGap
-        DotsIndicatorSize.Large -> DotsIndicatorTokens.LargeGap
-    }
 }

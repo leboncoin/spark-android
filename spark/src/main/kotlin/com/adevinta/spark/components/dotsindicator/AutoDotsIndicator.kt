@@ -22,6 +22,7 @@
 package com.adevinta.spark.components.dotsindicator
 
 import android.view.accessibility.AccessibilityManager
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -45,9 +46,8 @@ import kotlin.time.Duration
 internal data class AutoStep(val page: Int, val forward: Boolean)
 
 /**
- * Computes the page that follows [selectedPage] for the [loop] mode. The function clamps
- * [selectedPage] into `0 until pageCount` first. [forward] is the current direction, which only
- * [DotsIndicatorLoop.Reverse] uses.
+ * The function clamps [selectedPage] into `0 until pageCount` before it chooses the next page.
+ * [forward] is the current direction, which only [DotsIndicatorLoop.Reverse] uses.
  *
  * Returns null when no further call must happen: [DotsIndicatorLoop.Stop] on the last page, or a
  * [pageCount] of 1 or less.
@@ -81,7 +81,12 @@ internal fun nextAutoStep(
  *
  * The timer restarts on every change of [selectedPage], [interval], [paused], [enabled], [loop],
  * [touchExplorationEnabled], or the lifecycle. It runs only while the lifecycle is at least
- * [Lifecycle.State.RESUMED]. A change of [pageCount] does not restart it.
+ * [Lifecycle.State.RESUMED], and its delay starts again after each pause of the lifecycle. A change
+ * of [pageCount] or [position] does not restart it.
+ *
+ * After the timer calls [onPageChange], it does not call again until one of the keys above changes,
+ * also after a lifecycle move. A caller that ignores the call therefore does not get it repeated
+ * for the same page.
  */
 @InternalSparkApi
 @Composable
@@ -92,10 +97,13 @@ internal fun AutoDotsIndicator(
     onPageChange: (Int) -> Unit,
     touchExplorationEnabled: Boolean,
     modifier: Modifier = Modifier,
+    position: (() -> Float)? = null,
     paused: Boolean = false,
-    loop: DotsIndicatorLoop = DotsIndicatorLoop.Stop,
-    intent: DotsIndicatorIntent = DotsIndicatorIntent.Support,
-    size: DotsIndicatorSize = DotsIndicatorSize.Medium,
+    loop: DotsIndicatorLoop = DotsIndicatorDefaults.Loop,
+    intent: DotsIndicatorIntent = DotsIndicatorDefaults.Intent,
+    size: DotsIndicatorSize = DotsIndicatorDefaults.Size,
+    maxVisibleDots: Int = DotsIndicatorDefaults.MaxVisibleDots,
+    animationSpec: FiniteAnimationSpec<Float> = DotsIndicatorDefaults.PositionAnimationSpec,
     enabled: Boolean = true,
 ) {
     require(interval > Duration.ZERO) { "interval must be positive, but was $interval" }
@@ -107,21 +115,33 @@ internal fun AutoDotsIndicator(
 
     LaunchedEffect(selectedPage, interval, paused, enabled, loop, touchExplorationEnabled, lifecycle) {
         if (paused || !enabled || touchExplorationEnabled) return@LaunchedEffect
+        // A lifecycle move runs the block below again. This flag stops a second call for the same
+        // page when the caller ignores the first.
+        var called = false
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (called) return@repeatOnLifecycle
             delay(interval)
             // Read pageCount at fire time, so that a count change keeps the requested page in range.
             val step = nextAutoStep(selectedPage, currentPageCount, loop, forward) ?: return@repeatOnLifecycle
             forward = step.forward
+            called = true
             currentOnPageChange(step.page)
         }
     }
 
     DotsIndicator.Default(
         pageCount = pageCount,
-        selectedPage = selectedPage,
+        // Pass the lambda through unread, so that the dots read it in the draw phase only.
+        position = position ?: rememberDotsIndicatorPosition(
+            pageCount = pageCount,
+            selectedPage = selectedPage,
+            maxVisibleDots = maxVisibleDots,
+            animationSpec = animationSpec,
+        ),
         modifier = modifier,
         intent = intent,
         size = size,
+        maxVisibleDots = maxVisibleDots,
         enabled = enabled,
     )
 }

@@ -26,15 +26,12 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.util.lerp
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorTokens.ActiveDotWidthRatio
 import kotlin.math.abs
+import kotlin.math.min
 
 /**
- * Returns the total width of the indicator for [pageCount] dots.
- *
  * The width does not depend on the position. The dots always share one extra width of
  * `(ActiveDotWidthRatio - 1) * dotSize`, also when two dots split it during a transition. The
  * measured size then stays the same while the position animates.
- *
- * Returns 0 when [pageCount] is 0 or less.
  */
 internal fun dotsIndicatorWidth(pageCount: Int, dotSize: Float, gap: Float): Float {
     if (pageCount <= 0) return 0f
@@ -45,58 +42,99 @@ internal fun dotsIndicatorWidth(pageCount: Int, dotSize: Float, gap: Float): Flo
  * Returns how close dot [index] is to the active state, from 0 (inactive) to 1 (active).
  *
  * The integer part of [position] is the page and the fraction is the progress toward the next
- * page.
+ * page. The distance between [position] and [index] is circular in [pageCount], so the last dot
+ * moves toward dot 0. For example, with 5 pages, position 4.7 and position -0.3 both give dot 0 a
+ * progress of 0.7 and dot 4 a progress of 0.3.
+ *
+ * Returns 1 when [pageCount] is 1 or less, so a fractional position does not shrink the only dot.
  */
-internal fun dotsIndicatorDotProgress(position: Float, index: Int): Float =
-    (1f - abs(position - index)).coerceIn(0f, 1f)
+internal fun dotsIndicatorDotProgress(position: Float, index: Int, pageCount: Int): Float {
+    if (pageCount <= 1) return 1f
+    val count = pageCount.toFloat()
+    val distance = abs(position - index).mod(count)
+    return (1f - min(distance, count - distance)).coerceIn(0f, 1f)
+}
 
-/**
- * Returns the width of one dot for its [progress] toward the active state.
- */
 internal fun dotsIndicatorDotWidth(dotSize: Float, progress: Float): Float =
     lerp(dotSize, ActiveDotWidthRatio * dotSize, progress)
 
 /**
- * Calls [block] once for each dot, in index order, with the geometry and the colour of the dot.
+ * The draw phase wraps the position, so callers can pass a value outside `0 until pageCount`, such
+ * as a negative page, a looping pager index, or the `pageCount` that [animateToDotsIndicatorPage]
+ * animates to or from. A position of `pageCount` draws the same image as page 0.
+ */
+internal fun wrapDotsIndicatorPosition(position: Float, pageCount: Int): Float =
+    // The modulo of NaN or an infinity is NaN, so check isFinite first.
+    if (position.isFinite()) position.mod(pageCount.toFloat()) else 0f
+
+/**
+ * Calls [block] once for each visible dot, in index order, with the bounds and the colour of the
+ * dot. The draw phase calls it on every frame, so it is inline and allocates no object per dot.
  *
- * This function is the single source of the per-dot geometry. The draw phase calls it on every
- * frame, so it is inline and allocates no object per dot.
+ * This function is the single source of the per-dot geometry.
  *
- * Every dot is [dotSize] high and has a corner radius of half [dotSize]. Only the width and the
- * colour change with [position]. The function clamps [position] into `0..pageCount - 1`. It calls
- * [block] for no dot when [pageCount] is 0 or less.
+ * When [pageCount] is [maxVisibleDots] or less, every dot is visible at the full [dotSize] height.
+ * Otherwise, only a window of [maxVisibleDots] slots is visible, and the function calls [block] for
+ * the dots in the window and for the dot that enters or leaves it.
  *
- * When [isRtl] is true, the x axis is mirrored, so dot 0 sits at the right edge.
+ * The function keeps every dot inside `0..totalWidth`. A dot that enters or leaves the window
+ * stays at the edge while it grows or shrinks, so the [androidx.compose.foundation.Canvas] needs
+ * no clip.
  *
- * @param pageCount the number of dots.
+ * @param maxVisibleDots the number of slots in the window. It must be an odd number of at least 3.
  * @param position the integer part is the selected page and the fraction is the progress toward
  * the next page.
- * @param dotSize the height of every dot and the width of an inactive dot, in pixels.
- * @param gap the space between two dots, in pixels.
- * @param activeColor the colour of a fully active dot.
- * @param inactiveColor the colour of a fully inactive dot.
- * @param isRtl whether the layout direction is right-to-left.
- * @param block receives the dot index, the left edge and the width in pixels, and the colour.
+ * @param dotSize the height of an unscaled dot and the width of an unscaled inactive dot, in pixels.
+ * @param gap the space between two slots, in pixels.
+ * @param block receives the dot index, the left edge, the top edge, the width and the height in
+ * pixels, and the colour.
  */
-internal inline fun forEachDot(
+internal inline fun forEachVisibleDot(
     pageCount: Int,
+    maxVisibleDots: Int,
     position: Float,
     dotSize: Float,
     gap: Float,
     activeColor: Color,
     inactiveColor: Color,
     isRtl: Boolean,
-    block: (index: Int, left: Float, width: Float, color: Color) -> Unit,
+    block: (index: Int, left: Float, top: Float, width: Float, height: Float, color: Color) -> Unit,
 ) {
     if (pageCount <= 0) return
-    val clampedPosition = position.coerceIn(0f, (pageCount - 1).toFloat())
-    val totalWidth = dotsIndicatorWidth(pageCount = pageCount, dotSize = dotSize, gap = gap)
-    var ltrLeft = 0f
-    for (index in 0 until pageCount) {
-        val progress = dotsIndicatorDotProgress(position = clampedPosition, index = index)
-        val width = dotsIndicatorDotWidth(dotSize = dotSize, progress = progress)
-        val left = if (isRtl) totalWidth - ltrLeft - width else ltrLeft
-        block(index, left, width, lerp(inactiveColor, activeColor, progress))
-        ltrLeft += width + gap
+    val wrappedPosition = wrapDotsIndicatorPosition(position = position, pageCount = pageCount)
+    val totalWidth = dotsIndicatorWidth(pageCount = min(pageCount, maxVisibleDots), dotSize = dotSize, gap = gap)
+    val windowStart = dotsIndicatorWindowStart(
+        position = wrappedPosition,
+        pageCount = pageCount,
+        maxVisibleDots = maxVisibleDots,
+    )
+    // The window start is never negative, so toInt is the floor.
+    val firstIndex = windowStart.toInt()
+    val firstFraction = windowStart - firstIndex
+    // One slot more than the window, for the dot that enters while the window slides.
+    val lastIndex = min(pageCount - 1, firstIndex + maxVisibleDots)
+    var slotLeft = 0f
+    for (index in firstIndex..lastIndex) {
+        val progress = dotsIndicatorDotProgress(
+            position = wrappedPosition,
+            index = index,
+            pageCount = pageCount,
+        )
+        val slotWidth = dotsIndicatorDotWidth(dotSize = dotSize, progress = progress)
+        if (index == firstIndex) slotLeft = -firstFraction * (slotWidth + gap)
+        val scale = dotsIndicatorDotScale(
+            index = index,
+            position = wrappedPosition,
+            pageCount = pageCount,
+            maxVisibleDots = maxVisibleDots,
+        )
+        if (scale > 0f) {
+            val width = slotWidth * scale
+            val height = dotSize * scale
+            val ltrLeft = (slotLeft + (slotWidth - width) / 2f).coerceIn(0f, totalWidth - width)
+            val left = if (isRtl) totalWidth - ltrLeft - width else ltrLeft
+            block(index, left, (dotSize - height) / 2f, width, height, lerp(inactiveColor, activeColor, progress))
+        }
+        slotLeft += slotWidth + gap
     }
 }

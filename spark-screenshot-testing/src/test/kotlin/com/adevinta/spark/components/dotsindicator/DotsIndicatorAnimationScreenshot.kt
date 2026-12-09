@@ -41,19 +41,30 @@ internal class DotsIndicatorAnimationScreenshot {
     val paparazzi = paparazziRule()
 
     @Test
-    fun pageChange() {
+    fun pageChange() = recordPageChange(pageCount = 5, fromPage = 0, toPage = 2)
+
+    /** A windowed row slides from page 10 to page 13, so the edge dots grow and shrink as they move. */
+    @Test
+    fun windowedSlide() = recordPageChange(pageCount = 20, fromPage = 10, toPage = 13)
+
+    /** A windowed row goes from the last page to page 0 and fades in place instead of sliding back. */
+    @Test
+    fun windowedWrap() = recordPageChange(pageCount = 20, fromPage = 19, toPage = 0)
+
+    private fun recordPageChange(pageCount: Int, fromPage: Int, toPage: Int) {
         val view = paparazzi.gifView {
-            var selectedPage by remember { mutableIntStateOf(0) }
+            var selectedPage by remember { mutableIntStateOf(fromPage) }
             LaunchedEffect(Unit) {
                 delay(100)
-                selectedPage = 2
+                selectedPage = toPage
             }
             DotsIndicator.Default(
-                pageCount = 5,
+                pageCount = pageCount,
                 selectedPage = selectedPage,
                 modifier = Modifier.padding(8.dp),
                 intent = DotsIndicatorIntent.Support,
                 size = DotsIndicatorSize.Medium,
+                maxVisibleDots = 5,
             )
         }
 

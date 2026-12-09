@@ -24,23 +24,27 @@ package com.adevinta.spark.components.dotsindicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.adevinta.spark.ExperimentalSparkApi
-import com.adevinta.spark.SparkTheme
 
 /**
- * Intent of the dots indicator. It sets the colour of the active dot.
+ * Intent of the dots indicator. It sets the colour of the dots. The active dot has the colour of the
+ * intent, and the inactive dots reuse it at a reduced alpha, see [DotsIndicatorTokens.inactiveColor].
  * Use [Surface] on dark or coloured backgrounds, such as images.
+ *
+ * ![Dots indicator intents](https://leboncoin.github.io/spark-android/images/com.adevinta.spark.components.dotsindicator_DotsIndicatorDocumentationScreenshots_intents.png)
  */
 @ExperimentalSparkApi
 public enum class DotsIndicatorIntent {
 
+    /** The default intent. */
     Support {
         @Composable
-        override fun color(): Color = SparkTheme.colors.support
+        override fun color(): Color = DotsIndicatorTokens.SupportColor
     },
 
+    /** Use this intent on dark or coloured backgrounds. */
     Surface {
         @Composable
-        override fun color(): Color = SparkTheme.colors.surface
+        override fun color(): Color = DotsIndicatorTokens.SurfaceColor
     },
     ;
 

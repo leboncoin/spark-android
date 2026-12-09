@@ -312,6 +312,8 @@ Reference the generated images in the component's `.md` file using the relative 
 
 The image filename follows Paparazzi's convention: `<package>_<ClassName>_<testMethodName>.png`. Unlike regression screenshots, **documentation screenshots should be committed** — they are referenced directly by the `.md` files and must be present in the repository.
 
+To show motion, record an animation with `paparazzi.gif(paparazzi.gifView { ... }, start = 0, end = 600, fps = 60)` in a `*AnimationScreenshot` class, as `DotsIndicatorAnimationScreenshot` does. Paparazzi writes an animated PNG to `snapshots/videos/`, and Dokka publishes it next to the still images. Link it with the same `../../images/<package>_<ClassName>_<testMethodName>.png` path.
+
 #### Running Screenshot Tests
 
 Snapshot tests will run on CI and compare them to the stored golden images. However, if you want to debug or verify your tests locally, you can run tests as usual via Android Studio for the default variant and check the output.
@@ -436,7 +438,7 @@ Each component must provide interactive examples that demonstrate core functiona
 
 ### Registering Components
 
-Add your component to the central registry ([see](https://github.com/leboncoin/spark-android/blob/f108bfd6ce313005eb2ff9fa563345497829b5f1/catalog/src/main/kotlin/com/adevinta/spark/catalog/model/Components.kt#L387-L398))
+Add your component to the central registry in [Components.kt](../spark-catalog/src/main/kotlin/com/adevinta/spark/catalog/model/Components.kt).
 
 Set `illustration` and `illustrationLarge` on the `Component` entry. To export the images from Figma and add them to the catalog.
 
