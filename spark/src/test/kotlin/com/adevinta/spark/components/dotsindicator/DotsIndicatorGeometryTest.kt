@@ -77,7 +77,7 @@ class DotsIndicatorGeometryTest {
         val totalWidth = dotsIndicatorWidth(pageCount = pageCount, dotSize = dotSize, gap = gap)
         assertEquals(0f, dots.first().left)
         assertEquals(totalWidth, dots.last().left + dots.last().width)
-        dots.zipWithNext { previous, next ->
+        dots.zipWithNext().forEach { (previous, next) ->
             assertEquals(gap, next.left - (previous.left + previous.width))
         }
     }
@@ -143,7 +143,7 @@ class DotsIndicatorGeometryTest {
         assertColor(activeColor, dots[0].color)
         assertEquals(totalWidth, dots[0].left + dots[0].width)
         assertEquals(0f, dots[4].left)
-        dots.zipWithNext { previous, next ->
+        dots.zipWithNext().forEach { (previous, next) ->
             assertTrue(next.left < previous.left)
             assertEquals(gap, previous.left - (next.left + next.width))
         }

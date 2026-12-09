@@ -25,12 +25,6 @@ public final class com/adevinta/spark/icons/AnimatedIconMetadata {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/adevinta/spark/icons/ComposableSingletons$SparkAnimatedIconsKt {
-	public static final field INSTANCE Lcom/adevinta/spark/icons/ComposableSingletons$SparkAnimatedIconsKt;
-	public fun <init> ()V
-	public final fun getLambda$-711005570$com_adevinta_spark_spark_icons ()Lkotlin/jvm/functions/Function2;
-}
-
 public final class com/adevinta/spark/icons/Drawable0_nonAndroidMainKt {
 	public static final fun getSpark_icons_lbc_accessories_criteria (Lcom/adevinta/spark/icons/Res$drawable;)Lorg/jetbrains/compose/resources/DrawableResource;
 	public static final fun getSpark_icons_lbc_actions_fill (Lcom/adevinta/spark/icons/Res$drawable;)Lorg/jetbrains/compose/resources/DrawableResource;
