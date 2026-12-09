@@ -156,7 +156,7 @@ class TextFieldSupportingTextTest {
 
     private fun SemanticsNodeInteraction.lineCount(): Int {
         val results = mutableListOf<TextLayoutResult>()
-        fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        val _ = fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
         return results.single().lineCount
     }
 }

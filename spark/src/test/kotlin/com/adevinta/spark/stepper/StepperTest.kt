@@ -117,7 +117,7 @@ class StepperTest {
             .assert(
                 SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo),
             )
-            .performSemanticsAction(SetProgress) { setProgress -> setProgress(3f) }
+            .performSemanticsAction(SetProgress) { setProgress -> val _ = setProgress(3f) }
             .assert(
                 SemanticsMatcher.expectValue(
                     SemanticsProperties.ProgressBarRangeInfo,
@@ -164,7 +164,7 @@ class StepperTest {
 
         // Increment
         composeTestRule.onNodeWithTag(stepperTestTag)
-            .performSemanticsAction(SetProgress) { setProgress -> setProgress(6f) }
+            .performSemanticsAction(SetProgress) { setProgress -> val _ = setProgress(6f) }
             .assert(
                 SemanticsMatcher.expectValue(
                     SemanticsProperties.ProgressBarRangeInfo,
@@ -175,8 +175,8 @@ class StepperTest {
 
         // Decrement
         composeTestRule.onNodeWithTag(stepperTestTag)
-            .performSemanticsAction(SetProgress) { setProgress -> setProgress(4f) }
-            .performSemanticsAction(SetProgress) { setProgress -> setProgress(2f) }
+            .performSemanticsAction(SetProgress) { setProgress -> val _ = setProgress(4f) }
+            .performSemanticsAction(SetProgress) { setProgress -> val _ = setProgress(2f) }
             .assert(
                 SemanticsMatcher.expectValue(
                     SemanticsProperties.ProgressBarRangeInfo,
@@ -436,7 +436,7 @@ class StepperTest {
         }
 
         composeTestRule.onNodeWithTag(stepperTestTag)
-            .performSemanticsAction(SetProgress) { setProgress -> setProgress(5f) }
+            .performSemanticsAction(SetProgress) { setProgress -> val _ = setProgress(5f) }
             .assert(
                 SemanticsMatcher.expectValue(
                     SemanticsProperties.ProgressBarRangeInfo,

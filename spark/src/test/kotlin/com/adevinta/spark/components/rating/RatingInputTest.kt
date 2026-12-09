@@ -189,7 +189,7 @@ class RatingInputTest {
             )
         }
         composeTestRule.onNodeWithTag(testTag)
-            .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> setProgress(4f) }.assert(
+            .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> val _ = setProgress(4f) }.assert(
                 hasProgressBarRangeInfo(
                     ProgressBarRangeInfo(
                         current = 4f,
