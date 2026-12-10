@@ -99,6 +99,24 @@ BottomSheet(onDismissRequest = { /* ... */ }, sheetState = sheetState) { /* ... 
 
 `rememberModalBottomSheetState(skipPartiallyExpanded = true)` is deprecated in Material3 1.5.0. Use `enabledValues` as above.
 
+### `Checkbox` uses the Material 3 styling behind a flag
+
+Material3 1.5.0 recalibrates the size of the checkbox and of its check mark to follow the Material 3 specification. The new styling is off by default. Spark does not change the flag for you, because the flag is global to your process. The Spark catalog and the Spark screenshot tests turn it on.
+
+To use the new styling, set the flag before the first composition, for example in your `Application`:
+
+```kotlin
+@OptIn(ExperimentalMaterial3Api::class)
+class MyApplication : Application() {
+    override fun onCreate() {
+        ComposeMaterial3Flags.isCheckboxStylingFixEnabled = true
+        super.onCreate()
+    }
+}
+```
+
+Material3 calls the flag temporary and plans to remove it. When you turn it on, record new screenshot references for every screen that shows a checkbox.
+
 ---
 
 ## Upgrading to 5.0

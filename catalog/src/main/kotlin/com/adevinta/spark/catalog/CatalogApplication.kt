@@ -26,12 +26,17 @@ import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import android.os.StrictMode.ThreadPolicy
 import android.os.StrictMode.VmPolicy
+import androidx.compose.material3.ComposeMaterial3Flags
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composer
 import androidx.compose.runtime.tooling.ComposeStackTraceMode
 
 public class CatalogApplication : Application() {
 
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate() {
+        // Use the Material Design 3 styling of Checkbox, as in the Material3 1.5.0 specification.
+        ComposeMaterial3Flags.isCheckboxStylingFixEnabled = true
         super.onCreate()
 
         setStrictModePolicy()
