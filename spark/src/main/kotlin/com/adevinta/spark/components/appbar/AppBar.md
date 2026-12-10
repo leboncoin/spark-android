@@ -156,10 +156,11 @@ BottomAppBar(
 
 ### Scroll behaviour
 
-`BottomAppBar` gains elevation when the user has scrolled down and there is content above to return to. Use `BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()` and connect it via `nestedScroll`.
+`BottomAppBar` shows elevation while more content sits below it, and no elevation when the content reaches its end. Pass the `ScrollableState` of your scrolling content to `BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(scrollableState)` and connect the behaviour via `nestedScroll`.
 
 ```kotlin
-val bottomBarBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
+val listState = rememberLazyListState()
+val bottomBarBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(scrollableState = listState)
 
 Scaffold(
     modifier = Modifier.nestedScroll(bottomBarBehavior.nestedScrollConnection),

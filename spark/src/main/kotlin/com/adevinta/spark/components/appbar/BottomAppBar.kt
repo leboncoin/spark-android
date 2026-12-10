@@ -29,6 +29,7 @@ import androidx.compose.animation.core.DecayAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -98,7 +99,7 @@ import com.adevinta.spark.tokens.contentColorFor
  *     // Create scroll behaviors for both bars if needed
  *     val listState = rememberLazyListState()
  *     val topBarBehavior = TopAppBarDefaults.pinnedScrollBehavior(scrollableState = listState)
- *     val bottomBarBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
+ *     val bottomBarBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(scrollableState = listState)
  *
  *     Scaffold(
  *         modifier = Modifier
@@ -147,7 +148,9 @@ import com.adevinta.spark.tokens.contentColorFor
  * }
  * ```
  *
- * This behavior uses the BottomAppBarState.contentOffset to determine elevation:
+ * When it is created with a [ScrollableState], this behavior shows elevation while the content can still scroll
+ * forward and no elevation when the content reaches its end. Without a [ScrollableState], it uses the
+ * BottomAppBarState.contentOffset to determine elevation:
  * - contentOffset > 0: Content has been scrolled up from scrolled-down position, show elevation
  * - contentOffset <= 0: At the top or scrolling down, no elevation needed
  *
@@ -161,6 +164,7 @@ public class SparkBottomAppBarScrollBehavior(
     override val snapAnimationSpec: AnimationSpec<Float>?,
     override val flingAnimationSpec: DecayAnimationSpec<Float>?,
     public val canScroll: () -> Boolean = { true },
+    private val isScrollingContentAtEnd: (() -> Boolean)? = null,
 ) : BottomAppBarScrollBehavior {
 
     override val isPinned: Boolean = true
@@ -174,10 +178,13 @@ public class SparkBottomAppBarScrollBehavior(
      * This is the bottom app bar equivalent of TopAppBar's overlappedFraction.
      */
     public val overlappedFraction: Float
-        get() = if (state.contentOffset > 0f) {
-            (state.contentOffset / 1000f).coerceAtMost(1f)
-        } else {
-            0f
+        get() = when {
+            // The scrollable state tells directly whether more content sits below the bottom app bar.
+            isScrollingContentAtEnd != null -> if (isScrollingContentAtEnd.invoke()) 0f else 1f
+
+            state.contentOffset > 0f -> (state.contentOffset / 1000f).coerceAtMost(1f)
+
+            else -> 0f
         }
 
     override var nestedScrollConnection: NestedScrollConnection = object : NestedScrollConnection {
@@ -394,6 +401,47 @@ public object BottomAppBarSparkDefaults {
             snapAnimationSpec = snapAnimationSpec,
             flingAnimationSpec = flingAnimationSpec,
             canScroll = canScroll,
+        )
+    }
+
+    /**
+     * Creates a [SparkBottomAppBarScrollBehavior] for [BottomAppBar] that reads the position of the content from
+     * a [ScrollableState], for example a `LazyListState`, a `LazyGridState` or a `ScrollState`.
+     *
+     * The bottom app bar shows elevation while the content can still scroll forward, that is while more content sits
+     * below the bar. It shows no elevation when the content reaches its end. The result is the same at the first
+     * composition, with a reversed layout, and with a content that starts scrolled.
+     *
+     * @param scrollableState the [ScrollableState] of the scrollable container.
+     * @param state the state object that controls or observes the bottom app bar scroll state. See
+     * [rememberBottomAppBarState] for a state that is remembered across compositions.
+     * @param canScroll a callback that tells whether this scroll behavior handles the scroll events.
+     * @param snapAnimationSpec an optional [AnimationSpec] that defines how the bottom app bar snaps. With `null`,
+     * the bar does not snap.
+     * @param flingAnimationSpec an optional [DecayAnimationSpec] that defines how the bottom app bar flings. With
+     * `null`, the bar does not continue to animate after a fling.
+     */
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    public fun bottomAppBarScrollBehavior(
+        scrollableState: ScrollableState,
+        state: BottomAppBarState = rememberBottomAppBarState(),
+        canScroll: () -> Boolean = { true },
+        snapAnimationSpec: AnimationSpec<Float>? = null,
+        flingAnimationSpec: DecayAnimationSpec<Float>? = null,
+    ): SparkBottomAppBarScrollBehavior = remember(
+        scrollableState,
+        state,
+        canScroll,
+        snapAnimationSpec,
+        flingAnimationSpec,
+    ) {
+        SparkBottomAppBarScrollBehavior(
+            state = state,
+            snapAnimationSpec = snapAnimationSpec,
+            flingAnimationSpec = flingAnimationSpec,
+            canScroll = canScroll,
+            isScrollingContentAtEnd = { !scrollableState.canScrollForward },
         )
     }
 }

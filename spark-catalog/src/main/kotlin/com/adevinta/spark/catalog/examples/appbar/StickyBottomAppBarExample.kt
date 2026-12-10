@@ -73,7 +73,9 @@ private fun StickyBottomAppBarExample() {
     PreviewTheme {
         val listState = rememberLazyListState()
         val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(scrollableState = listState)
-        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
+        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(
+            scrollableState = listState,
+        )
 
         Scaffold(
             modifier = Modifier
@@ -193,7 +195,10 @@ private fun StickyBottomAppBarExample() {
 @Composable
 private fun BottomAppBarWithIconsExample() {
     PreviewTheme {
-        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
+        val listState = rememberLazyListState()
+        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(
+            scrollableState = listState,
+        )
 
         Scaffold(
             modifier = Modifier
@@ -226,6 +231,7 @@ private fun BottomAppBarWithIconsExample() {
             },
         ) { innerPadding ->
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
@@ -289,7 +295,10 @@ private fun BottomAppBarWithIconsExample() {
 @Composable
 private fun BottomAppBarMinimalContentExample() {
     PreviewTheme {
-        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
+        val listState = rememberLazyListState()
+        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(
+            scrollableState = listState,
+        )
 
         Scaffold(
             modifier = Modifier
@@ -316,6 +325,7 @@ private fun BottomAppBarMinimalContentExample() {
             },
         ) { innerPadding ->
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
