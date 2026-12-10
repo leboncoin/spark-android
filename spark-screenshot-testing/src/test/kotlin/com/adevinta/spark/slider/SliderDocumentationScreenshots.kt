@@ -23,6 +23,8 @@ package com.adevinta.spark.slider
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.rememberRangeSliderState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.ui.unit.dp
 import com.adevinta.spark.DefaultTestDevices
 import com.adevinta.spark.ExperimentalSparkApi
@@ -50,17 +52,17 @@ internal class SliderDocumentationScreenshots {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Slider(
-                value = 0.25f,
+                state = rememberSliderState(value = 0.25f),
                 intent = SliderIntent.Support,
                 onValueChange = {},
             )
             Slider(
-                value = 0.5f,
+                state = rememberSliderState(value = 0.5f),
                 intent = SliderIntent.Support,
                 onValueChange = {},
             )
             Slider(
-                value = 0.75f,
+                state = rememberSliderState(value = 0.75f),
                 intent = SliderIntent.Support,
                 onValueChange = {},
             )
@@ -73,11 +75,11 @@ internal class SliderDocumentationScreenshots {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             RangeSlider(
-                value = 0.3f..0.6f,
+                state = rememberRangeSliderState(startValue = 0.3f, endValue = 0.6f),
                 onValueChange = {},
             )
             RangeSlider(
-                value = 0.2f..0.7f,
+                state = rememberRangeSliderState(startValue = 0.2f, endValue = 0.7f),
                 onValueChange = {},
             )
         }

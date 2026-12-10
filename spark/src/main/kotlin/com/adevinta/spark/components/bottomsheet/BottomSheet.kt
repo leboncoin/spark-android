@@ -41,7 +41,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheetDefaults
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,9 +80,11 @@ import kotlinx.coroutines.launch
  * app functionality when they appear, and remaining on screen until confirmed, dismissed, or a
  * required action has been taken.
  *
- * @param onDismissRequest
+ * @param onDismissRequest Executes when the user clicks outside of the bottom sheet, after sheet
+ *   animates to [androidx.compose.material3.SheetValue.Hidden].
  * @param modifier Optional [Modifier] for the bottom sheet.
- * @param sheetState the state of the bottom sheet.
+ * @param sheetState The state of the bottom sheet.
+ * @param dragHandle Optional visual marker to swipe the bottom sheet.
  * @param content The content to be displayed inside the bottom sheet.
  *
  * ![BottomSheet](https://leboncoin.github.io/spark-android/images/com.adevinta.spark.bottomsheet_BottomSheetDocumentationScreenshots_bottomSheetBody.png)
@@ -91,7 +94,7 @@ import kotlinx.coroutines.launch
 public fun BottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     dragHandle: @Composable (() -> Unit)? = {
         DragHandle()
     },
@@ -137,12 +140,12 @@ public fun BottomSheet(
 internal fun SparkModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     shape: Shape = ExpandedShape,
     containerColor: Color = SparkTheme.colors.surface,
     contentColor: Color = contentColorFor(containerColor),
     dragHandle: (@Composable () -> Unit)? = { DragHandle() },
-    contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
+    contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.modalWindowInsets },
     properties: ModalBottomSheetProperties = ModalBottomSheetDefaults.properties,
     applyTempStatusBarPadding: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
@@ -191,8 +194,13 @@ private fun ModalBottomSheetSample() {
     var openBottomSheet by rememberSaveable { mutableStateOf(false) }
     var skipPartiallyExpanded by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val bottomSheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = skipPartiallyExpanded,
+    val bottomSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = if (skipPartiallyExpanded) {
+            setOf(SheetValue.Hidden, SheetValue.Expanded)
+        } else {
+            setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded)
+        },
     )
 
     Column(

@@ -24,11 +24,9 @@ package com.adevinta.spark.components.slider
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.RangeSliderState
+import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.adevinta.spark.InternalSparkApi
@@ -41,13 +39,12 @@ import androidx.compose.material3.RangeSlider as MaterialRangeSlider
 @InternalSparkApi
 @Composable
 internal fun SparkRangeSlider(
-    value: ClosedFloatingPointRange<Float>,
+    state: RangeSliderState,
     intent: SliderIntent,
     onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     rounded: Boolean = false,
-    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     onValueChangeFinished: (() -> Unit)? = null,
     startInteractionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     endInteractionSource: MutableInteractionSource = remember { MutableInteractionSource() },
@@ -79,20 +76,17 @@ internal fun SparkRangeSlider(
             )
         }
     },
-    steps: Int = 0,
 ) {
     MaterialRangeSlider(
-        value = value,
+        state = state,
         onValueChange = onValueChange,
         modifier = modifier.sparkUsageOverlay(),
         enabled = enabled,
-        valueRange = valueRange,
-        steps = steps,
         onValueChangeFinished = onValueChangeFinished,
+        startThumbInteractionSource = startInteractionSource,
+        endThumbInteractionSource = endInteractionSource,
         startThumb = startHandle,
         endThumb = endHandle,
-        startInteractionSource = startInteractionSource,
-        endInteractionSource = endInteractionSource,
         track = track,
     )
 }
@@ -102,42 +96,37 @@ internal fun SparkRangeSlider(
  * Range Sliders expand upon Slider using the same concepts but allow the user to select 2 values.
  * The two values are still bounded by the value range but they also cannot cross each other.
  * Use continuous Range Sliders to allow users to make meaningful selections that don’t require a specific values:
- * @param value current values of the RangeSlider. If either value is outside of valueRange provided, it will be coerced to this range.
- * @param onValueChange lambda in which values should be updated
+ * @param state [RangeSliderState] which contains the current values of the RangeSlider.
+ * @param onValueChange callback in which values should be updated from the [state] (e.g.
+ *   `state.startValue = it.start` and `state.endValue = it.endInclusive`)
  * @param modifier modifiers for the Range Slider layout
  * @param intent The intent color for the Slider.
  * @param enabled whether or not component is enabled and can we interacted with or not
- * @param valueRange range of values that Range Slider values can take. Passed value will be coerced to this range
- * @param steps if greater than 0, specifies the amounts of discrete values, evenly distributed between across the whole value range.
- * If 0, range slider will behave as a continuous slider and allow to choose any value from the range specified. Must not be negative.
- * @param onValueChangeFinished lambda to be invoked when value change has ended.
- * This callback shouldn't be used to update the range slider values (use onValueChange for that),
- * but rather to know when the user has completed selecting a new value by ending a drag or a click.
+ * @param rounded whether the track ends are rounded.
+ * @param onValueChangeFinished called when value change has ended. This should not be used to
+ *   update the range slider value (use [onValueChange] instead), but rather to know when the user
+ *   has completed selecting a new value by ending a drag or a click. For keyboard movements, this
+ *   is called on every step.
  *
  * ![Range Slider](https://leboncoin.github.io/spark-android/images/com.adevinta.spark.slider_SliderDocumentationScreenshots_rangeSlider.png)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun RangeSlider(
-    value: ClosedFloatingPointRange<Float>,
+    state: RangeSliderState,
     onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
     modifier: Modifier = Modifier,
     intent: SliderIntent = SliderIntent.Support,
     enabled: Boolean = true,
     rounded: Boolean = false,
-    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
-    /*@IntRange(from = 0)*/
-    steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     SparkRangeSlider(
-        value = value,
+        state = state,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
         rounded = rounded,
-        valueRange = valueRange,
-        steps = steps,
         intent = intent,
         onValueChangeFinished = onValueChangeFinished,
     )
@@ -149,18 +138,20 @@ public fun RangeSlider(
 )
 @Composable
 private fun RangeSliderPreview() {
-    var progress by remember { mutableStateOf(0.1f..0.5f) }
+    val state = rememberRangeSliderState(startValue = 0.1f, endValue = 0.5f, steps = 3)
 
     PreviewTheme {
         RangeSlider(
-            value = progress,
-            onValueChange = { progress = it },
+            state = state,
+            onValueChange = {
+                state.startValue = it.start
+                state.endValue = it.endInclusive
+            },
             enabled = true,
-            steps = 3,
         )
 
         RangeSlider(
-            value = 0.1f..0.5f,
+            state = rememberRangeSliderState(startValue = 0.1f, endValue = 0.5f),
             onValueChange = {},
             enabled = false,
         )

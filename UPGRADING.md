@@ -2,6 +2,123 @@
 
 Migration guides for breaking changes, newest first. For a full list of changes see [CHANGELOG.md](CHANGELOG.md).
 
+## Upgrading to 6.0
+
+Version 6.0 moves Spark to Compose Material3 1.5.0 (Compose BOM 2026.12.00). Three public APIs change: `Slider` and `RangeSlider`, `ListItem`, and the default state of `BottomSheet`. For the full list of Material3 changes see the [Material3 1.5.0 release notes](https://developer.android.com/jetpack/androidx/releases/compose-material3#1.5.0).
+
+### `Slider` and `RangeSlider` take a state
+
+Material3 1.5.0 deprecates the stateless sliders and adds sliders that take a `SliderState` or a `RangeSliderState`. Spark follows. The `value`, `valueRange` and `steps` parameters are gone, because the state holds them.
+
+`onValueChange` is now required and has a new position in the parameter list. The slider no longer writes the new value for you, so you write it to the state in `onValueChange`.
+
+Material3 1.5.0 also renames properties on the states. `RangeSliderState.activeRangeStart` and `activeRangeEnd` become `startValue` and `endValue`. `valueRange` becomes `trackRange` on both states.
+
+**Before:**
+
+```kotlin
+var value by remember { mutableFloatStateOf(0.5f) }
+Slider(
+    value = value,
+    onValueChange = { value = it },
+    valueRange = 0f..1f,
+    steps = 4,
+)
+
+var range by remember { mutableStateOf(0.2f..0.8f) }
+RangeSlider(
+    value = range,
+    onValueChange = { range = it },
+    valueRange = 0f..1f,
+)
+```
+
+**After:**
+
+```kotlin
+val state = rememberSliderState(value = 0.5f, steps = 4)
+Slider(
+    state = state,
+    onValueChange = { state.value = it },
+)
+
+val rangeState = rememberRangeSliderState(startValue = 0.2f, endValue = 0.8f)
+RangeSlider(
+    state = rangeState,
+    onValueChange = {
+        rangeState.startValue = it.start
+        rangeState.endValue = it.endInclusive
+    },
+)
+```
+
+The track range is `0f..1f` by default. Pass `trackRange` to `rememberSliderState` or `rememberRangeSliderState` when you need another range.
+
+When you need the value outside the slider, read `state.value`, `state.startValue` and `state.endValue`. A change that you make to the state moves the thumb, so you do not need a second copy of the value.
+
+### `ListItem` takes an `elevation` object
+
+`tonalElevation` and `shadowElevation` are replaced by one parameter, `elevation: ListItemElevation`. The default is `ListItemDefaults.elevation()`. Material3 1.5.0 has no tonal elevation for list items, so that value is dropped.
+
+`ListItem` now uses the expressive Material3 layout. Row height, padding and the shape of the container can differ from 5.x. Record new screenshot references. The `headlineContent` parameter keeps its name.
+
+**Before:**
+
+```kotlin
+ListItem(
+    headlineContent = { Text("Title") },
+    tonalElevation = 2.dp,
+    shadowElevation = 4.dp,
+)
+```
+
+**After:**
+
+```kotlin
+ListItem(
+    headlineContent = { Text("Title") },
+    elevation = ListItemDefaults.elevation(elevation = 4.dp),
+)
+```
+
+### `BottomSheet` state keeps the partially expanded stop
+
+The default `sheetState` is now `rememberBottomSheetState(initialValue = SheetValue.Hidden)`. The type is still `SheetState`.
+
+Material3 1.5.0 no longer removes the `PartiallyExpanded` stop when the sheet is shorter than half of the screen. Such a sheet now has a partially expanded stop at the same position as the expanded stop. It looks the same, but `sheetState.currentValue` reports `PartiallyExpanded`. Code that compares the value with `Expanded` can break.
+
+To skip the partially expanded stop, pass the stops that you want:
+
+```kotlin
+val sheetState = rememberBottomSheetState(
+    initialValue = SheetValue.Hidden,
+    enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+)
+BottomSheet(onDismissRequest = { /* ... */ }, sheetState = sheetState) { /* ... */ }
+```
+
+`rememberModalBottomSheetState(skipPartiallyExpanded = true)` is deprecated in Material3 1.5.0. Use `enabledValues` as above.
+
+### `Checkbox` uses the Material 3 styling behind a flag
+
+Material3 1.5.0 recalibrates the size of the checkbox and of its check mark to follow the Material 3 specification. The new styling is off by default. Spark does not change the flag for you, because the flag is global to your process. The Spark catalog and the Spark screenshot tests turn it on.
+
+To use the new styling, set the flag before the first composition, for example in your `Application`:
+
+```kotlin
+@OptIn(ExperimentalMaterial3Api::class)
+class MyApplication : Application() {
+    override fun onCreate() {
+        ComposeMaterial3Flags.isCheckboxStylingFixEnabled = true
+        super.onCreate()
+    }
+}
+```
+
+Material3 calls the flag temporary and plans to remove it. When you turn it on, record new screenshot references for every screen that shows a checkbox.
+
+---
+
 ## Upgrading to 5.0
 
 Version 5.0 has one breaking change. The Android font resources of `spark-core` are removed.

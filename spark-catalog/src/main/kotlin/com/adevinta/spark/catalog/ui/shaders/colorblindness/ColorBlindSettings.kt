@@ -29,11 +29,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -86,7 +84,8 @@ internal fun ColumnScope.ColorBlindSetting(
     onSeverityChange: (Float) -> Unit,
     onTypeChange: (ColorBlindNessType) -> Unit,
 ) {
-    var sliderSeverity by remember(severity) { mutableFloatStateOf(severity) }
+    val severityState = remember(severity) { SliderState(value = severity, steps = 9) }
+    val sliderSeverity = severityState.value
 
     Text(
         text = stringResource(
@@ -97,12 +96,10 @@ internal fun ColumnScope.ColorBlindSetting(
         modifier = Modifier.padding(bottom = 8.dp),
     )
     Slider(
+        state = severityState,
+        onValueChange = { severityState.value = it },
         modifier = Modifier.systemGestureExclusion(),
-        value = sliderSeverity,
-        valueRange = 0f..1f,
-        steps = 9,
-        onValueChange = { sliderSeverity = it },
-        onValueChangeFinished = { onSeverityChange(sliderSeverity) },
+        onValueChangeFinished = { onSeverityChange(severityState.value) },
     )
 
     Column {

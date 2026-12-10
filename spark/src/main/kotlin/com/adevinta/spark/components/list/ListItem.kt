@@ -24,10 +24,10 @@ package com.adevinta.spark.components.list
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import com.adevinta.spark.ExperimentalSparkApi
 import com.adevinta.spark.PreviewTheme
 import com.adevinta.spark.components.divider.HorizontalDivider
@@ -48,19 +48,17 @@ internal fun SparkListItem(
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.colors(),
-    tonalElevation: Dp = ListItemDefaults.Elevation,
-    shadowElevation: Dp = ListItemDefaults.Elevation,
+    elevation: ListItemElevation = ListItemDefaults.elevation(),
 ) {
     MaterialListItem(
-        headlineContent = headlineContent,
         modifier = modifier,
-        overlineContent = overlineContent,
-        supportingContent = supportingContent,
         leadingContent = leadingContent,
         trailingContent = trailingContent,
+        overlineContent = overlineContent,
+        supportingContent = supportingContent,
         colors = colors,
-        tonalElevation = tonalElevation,
-        shadowElevation = shadowElevation,
+        elevation = elevation,
+        content = headlineContent,
     )
 }
 
@@ -72,16 +70,17 @@ internal fun SparkListItem(
  * supporting or overline content. Three-line list items have either both supporting and overline
  * content, or extended (two-line) supporting text.
  *
- * @param headlineContent the headline content of the list item
- * @param modifier [Modifier] to be applied to the list item
- * @param overlineContent the content displayed above the headline content
- * @param supportingContent the supporting content of the list item
- * @param leadingContent the leading content of the list item
- * @param trailingContent the trailing meta text, icon, switch or checkbox
- * @param colors [ListItemColors] that will be used to resolve the background and content color for
- * this list item in different states. See [ListItemDefaults.colors]
- * @param tonalElevation the tonal elevation of this list item
- * @param shadowElevation the shadow elevation of this list item
+ * @param headlineContent the main content of this list item. Also known as the headline or label.
+ * @param modifier the [Modifier] to be applied to this list item.
+ * @param overlineContent the content displayed above the main content of the list item.
+ * @param supportingContent the content displayed below the main content of the list item.
+ * @param leadingContent the leading content of this list item, such as an icon or avatar.
+ * @param trailingContent the trailing content of this list item, such as a checkbox, switch, or
+ *   icon.
+ * @param colors the [ListItemColors] that will be used to resolve the colors used for this list
+ *   item in different states. See [ListItemDefaults.colors].
+ * @param elevation the [ListItemElevation] used to resolve the elevation for this list item in
+ *   different states. See [ListItemDefaults.elevation].
  */
 @ExperimentalSparkApi
 @Composable
@@ -93,8 +92,7 @@ public fun ListItem(
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.colors(),
-    tonalElevation: Dp = ListItemDefaults.Elevation,
-    shadowElevation: Dp = ListItemDefaults.Elevation,
+    elevation: ListItemElevation = ListItemDefaults.elevation(),
 ) {
     SparkListItem(
         headlineContent = headlineContent,
@@ -104,8 +102,7 @@ public fun ListItem(
         leadingContent = leadingContent,
         trailingContent = trailingContent,
         colors = colors,
-        tonalElevation = tonalElevation,
-        shadowElevation = shadowElevation,
+        elevation = elevation,
     )
 }
 

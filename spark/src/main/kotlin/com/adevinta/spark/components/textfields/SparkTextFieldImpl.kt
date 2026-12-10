@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.lerp as lerpDp
  * Implementation of the [TextField]
  */
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 internal fun SparkDecorationBox(
     value: String,
     innerTextField: @Composable () -> Unit,
@@ -104,7 +105,7 @@ internal fun SparkDecorationBox(
         visualTransformation.filter(AnnotatedString(value))
     }.text.text
 
-    val contentPadding = OutlinedTextFieldDefaults.contentPadding(
+    val contentPadding = OutlinedTextFieldDefaults.contentPaddingWithoutLabel(
         top = VerticalContentPadding,
         bottom = VerticalContentPadding,
         start = if (leadingIcon != null) 8.dp else 16.dp,
@@ -264,7 +265,7 @@ internal fun SparkDecorationBox(
 ) {
     val transformedText = state.text
 
-    val contentPadding = OutlinedTextFieldDefaults.contentPadding(
+    val contentPadding = OutlinedTextFieldDefaults.contentPaddingWithoutLabel(
         top = VerticalContentPadding,
         bottom = VerticalContentPadding,
         start = if (leadingIcon != null) 8.dp else 16.dp,

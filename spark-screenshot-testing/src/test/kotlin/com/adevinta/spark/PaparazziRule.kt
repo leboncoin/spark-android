@@ -21,6 +21,8 @@
  */
 package com.adevinta.spark
 
+import androidx.compose.material3.ComposeMaterial3Flags
+import androidx.compose.material3.ExperimentalMaterial3Api
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.cash.paparazzi.RenderExtension
@@ -34,18 +36,23 @@ import com.android.resources.ScreenRatio
 import com.android.resources.ScreenSize
 import com.android.resources.TouchScreen
 
+@OptIn(ExperimentalMaterial3Api::class)
 fun paparazziRule(
     renderingMode: SessionParams.RenderingMode = SessionParams.RenderingMode.SHRINK,
     deviceConfig: DeviceConfig = DefaultTestDevices.Phone,
     renderExtensions: Set<RenderExtension> = setOf(),
-) = Paparazzi(
-    deviceConfig = deviceConfig,
-    renderingMode = renderingMode,
-    renderExtensions = renderExtensions,
-    maxPercentDifference = MaxPercentDifference,
-    theme = PaparazziTheme,
-    useDeviceResolution = true,
-)
+): Paparazzi {
+    // Use the Material Design 3 styling of Checkbox, as in the Material3 1.5.0 specification.
+    ComposeMaterial3Flags.isCheckboxStylingFixEnabled = true
+    return Paparazzi(
+        deviceConfig = deviceConfig,
+        renderingMode = renderingMode,
+        renderExtensions = renderExtensions,
+        maxPercentDifference = MaxPercentDifference,
+        theme = PaparazziTheme,
+        useDeviceResolution = true,
+    )
+}
 
 /** Default device configurations for Paparazzi screenshot tests. */
 object DefaultTestDevices {

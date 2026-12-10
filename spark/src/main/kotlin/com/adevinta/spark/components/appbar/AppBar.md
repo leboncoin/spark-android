@@ -29,7 +29,8 @@ All four share the same parameters:
 Single-row bar with a start-aligned title. The bar hides entirely when the user scrolls down.
 
 ```kotlin
-val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+val listState = rememberLazyListState()
+val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(scrollableState = listState)
 
 Scaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -47,8 +48,12 @@ Scaffold(
             scrollBehavior = scrollBehavior,
         )
     },
-) { padding -> /* content */ }
+) { padding ->
+    LazyColumn(state = listState, contentPadding = padding) { /* items */ }
+}
 ```
+
+Pass the `ScrollableState` of your scrolling content (`LazyListState`, `ScrollState`, `LazyGridState`) to the scroll behaviour. The bar then knows when the content is at the start, also with a reversed layout or a list that starts scrolled.
 
 ### CenterAlignedTopAppBar
 
@@ -151,10 +156,11 @@ BottomAppBar(
 
 ### Scroll behaviour
 
-`BottomAppBar` gains elevation when the user has scrolled down and there is content above to return to. Use `BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()` and connect it via `nestedScroll`.
+`BottomAppBar` shows elevation while more content sits below it, and no elevation when the content reaches its end. Pass the `ScrollableState` of your scrolling content to `BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(scrollableState)` and connect the behaviour via `nestedScroll`.
 
 ```kotlin
-val bottomBarBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
+val listState = rememberLazyListState()
+val bottomBarBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(scrollableState = listState)
 
 Scaffold(
     modifier = Modifier.nestedScroll(bottomBarBehavior.nestedScrollConnection),

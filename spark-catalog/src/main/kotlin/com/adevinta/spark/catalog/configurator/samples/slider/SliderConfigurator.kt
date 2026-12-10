@@ -46,6 +46,8 @@ import com.adevinta.spark.catalog.model.Configurator
 import com.adevinta.spark.catalog.ui.DropdownEnum
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SampleSourceUrl
+import com.adevinta.spark.catalog.util.rememberSyncedRangeSliderState
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.iconbuttons.IconButtonFilled
 import com.adevinta.spark.components.slider.RangeSlider
 import com.adevinta.spark.components.slider.Slider
@@ -81,26 +83,32 @@ private fun SliderSample() {
     ) {
         Text(text = "Slider", style = SparkTheme.typography.headline1)
 
+        val sliderState = rememberSyncedSliderState(value = progress, steps = sliderSteps)
         Slider(
-            value = progress,
+            state = sliderState,
             intent = intent,
-            onValueChange = { progress = it },
+            onValueChange = {
+                sliderState.value = it
+                progress = it
+            },
             enabled = enabled,
             rounded = rounded,
-            valueRange = 0f..1f,
-            steps = sliderSteps,
         )
 
         VerticalSpacer(8.dp)
         Text(text = "Range Slider", style = SparkTheme.typography.headline1)
 
+        val rangeSliderState = rememberSyncedRangeSliderState(value = rangeProgress, steps = sliderSteps)
         RangeSlider(
             intent = intent,
-            value = rangeProgress,
-            onValueChange = { rangeProgress = it },
+            state = rangeSliderState,
+            onValueChange = {
+                rangeSliderState.startValue = it.start
+                rangeSliderState.endValue = it.endInclusive
+                rangeProgress = it
+            },
             enabled = enabled,
             rounded = rounded,
-            steps = sliderSteps,
         )
 
         SwitchLabelled(

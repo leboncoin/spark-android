@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,7 +67,8 @@ internal fun ColumnScope.ElevationCustomSample() {
             ),
         )
     }
-    var selectedElevation by remember { mutableStateOf(ElevationTokens.Level1) }
+    val elevationState = rememberSliderState(value = ElevationTokens.Level1.value, steps = 23, trackRange = 0f..24f)
+    val selectedElevation = Dp(elevationState.value)
 
     var expanded by remember { mutableStateOf(false) }
     SingleChoiceDropdown(
@@ -83,7 +85,7 @@ internal fun ColumnScope.ElevationCustomSample() {
                 DropdownMenuItem(
                     text = { Text("$title $elevation") },
                     onClick = {
-                        selectedElevation = elevation
+                        elevationState.value = elevation.value
                         expanded = false
                     },
                     selected = selectedElevation == elevation,
@@ -101,10 +103,8 @@ internal fun ColumnScope.ElevationCustomSample() {
     )
 
     Slider(
-        value = selectedElevation.value,
-        steps = 23,
-        onValueChange = { selectedElevation = Dp(it) },
-        valueRange = 0f..24f,
+        state = elevationState,
+        onValueChange = { elevationState.value = it },
     )
 
     ElevationItem(selectedElevation)

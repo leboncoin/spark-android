@@ -45,6 +45,7 @@ import com.adevinta.spark.catalog.model.Configurator
 import com.adevinta.spark.catalog.ui.DropdownEnum
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SourceUrl
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.buttons.Button
 import com.adevinta.spark.components.buttons.Primary
 import com.adevinta.spark.components.slider.Slider
@@ -212,11 +213,13 @@ private fun LabelledSlider(
     steps: Int,
 ) {
     Text(text = label)
+    val state = rememberSyncedSliderState(value = value, steps = steps, trackRange = valueRange)
     Slider(
-        value = value,
-        onValueChange = onValueChange,
-        valueRange = valueRange,
-        steps = steps,
+        state = state,
+        onValueChange = {
+            state.value = it
+            onValueChange(it)
+        },
         intent = SliderIntent.Support,
         modifier = Modifier.fillMaxWidth(),
     )

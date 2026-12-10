@@ -60,11 +60,10 @@ internal class BottomSheetDocumentationScreenshots {
     fun bottomSheetBody() = paparazzi.sparkSnapshot {
         val sheetState = remember {
             SheetState(
-                skipPartiallyExpanded = true,
+                enabledValues = setOf(SheetValue.Expanded),
                 positionalThreshold = { 0f },
                 velocityThreshold = { 0f },
                 initialValue = SheetValue.Expanded,
-                skipHiddenState = true,
             )
         }
         Box(modifier = Modifier.fillMaxSize()) {

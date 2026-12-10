@@ -49,6 +49,7 @@ import com.adevinta.spark.catalog.model.Configurator
 import com.adevinta.spark.catalog.ui.DropdownEnum
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SourceUrl
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.buttons.Button
 import com.adevinta.spark.components.buttons.Primary
 import com.adevinta.spark.components.slider.Slider
@@ -130,34 +131,52 @@ private fun ColumnScope.PulseSample(snackbarHostState: SnackbarHostState) {
 
     Text(text = "Initial Scale: ${String.format(locale = firstLocale , format = "%.1f", initialScale)}")
 
-    Slider(
+    val initialScaleState = rememberSyncedSliderState(
         value = initialScale,
-        onValueChange = { initialScale = it },
-        onValueChangeFinished = restartPulseOnChange,
-        valueRange = 0.1f..5.0f,
         steps = 48, // 0.1 increments from 0.1 to 5.0
+        trackRange = 0.1f..5.0f,
+    )
+    Slider(
+        state = initialScaleState,
+        onValueChange = {
+            initialScaleState.value = it
+            initialScale = it
+        },
+        onValueChangeFinished = restartPulseOnChange,
         intent = SliderIntent.Support,
         modifier = Modifier.fillMaxWidth(),
     )
 
     Text(text = "Target Scale: ${String.format(locale = firstLocale , format = "%.1f", targetScale)}")
-    Slider(
+    val targetScaleState = rememberSyncedSliderState(
         value = targetScale,
-        onValueChange = { targetScale = it },
-        onValueChangeFinished = restartPulseOnChange,
-        valueRange = 0.1f..5.0f,
         steps = 48, // 0.1 increments from 0.1 to 5.0
+        trackRange = 0.1f..5.0f,
+    )
+    Slider(
+        state = targetScaleState,
+        onValueChange = {
+            targetScaleState.value = it
+            targetScale = it
+        },
+        onValueChangeFinished = restartPulseOnChange,
         intent = SliderIntent.Support,
         modifier = Modifier.fillMaxWidth(),
     )
 
     Text(text = "Animation Duration: ${animationDuration}ms")
-    Slider(
+    val animationDurationState = rememberSyncedSliderState(
         value = animationDuration.toFloat(),
-        onValueChange = { animationDuration = it.toInt() },
-        onValueChangeFinished = restartPulseOnChange,
-        valueRange = 100f..5000f,
         steps = 48, // ~100ms increments from 100 to 5000
+        trackRange = 100f..5000f,
+    )
+    Slider(
+        state = animationDurationState,
+        onValueChange = {
+            animationDurationState.value = it
+            animationDuration = it.toInt()
+        },
+        onValueChangeFinished = restartPulseOnChange,
         intent = SliderIntent.Support,
         modifier = Modifier.fillMaxWidth(),
     )

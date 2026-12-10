@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -70,8 +71,11 @@ import com.adevinta.spark.icons.PenOutline
 @Composable
 private fun StickyBottomAppBarExample() {
     PreviewTheme {
-        val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
+        val listState = rememberLazyListState()
+        val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(scrollableState = listState)
+        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(
+            scrollableState = listState,
+        )
 
         Scaffold(
             modifier = Modifier
@@ -109,6 +113,7 @@ private fun StickyBottomAppBarExample() {
             },
         ) { innerPadding ->
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
@@ -190,7 +195,10 @@ private fun StickyBottomAppBarExample() {
 @Composable
 private fun BottomAppBarWithIconsExample() {
     PreviewTheme {
-        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
+        val listState = rememberLazyListState()
+        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(
+            scrollableState = listState,
+        )
 
         Scaffold(
             modifier = Modifier
@@ -223,6 +231,7 @@ private fun BottomAppBarWithIconsExample() {
             },
         ) { innerPadding ->
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
@@ -286,7 +295,10 @@ private fun BottomAppBarWithIconsExample() {
 @Composable
 private fun BottomAppBarMinimalContentExample() {
     PreviewTheme {
-        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
+        val listState = rememberLazyListState()
+        val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior(
+            scrollableState = listState,
+        )
 
         Scaffold(
             modifier = Modifier
@@ -313,6 +325,7 @@ private fun BottomAppBarMinimalContentExample() {
             },
         ) { innerPadding ->
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),

@@ -57,6 +57,7 @@ import com.adevinta.spark.catalog.ui.ColorSelector
 import com.adevinta.spark.catalog.ui.DropdownEnum
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SourceUrl
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.slider.Slider
 import com.adevinta.spark.components.slider.SliderIntent
 import com.adevinta.spark.components.stepper.Stepper
@@ -181,11 +182,17 @@ private fun ColumnScope.AnimatedCounterTextSample() {
 
     if (animation == CounterAnimation.Tween) {
         Text(text = "Duration: ${durationMs}ms")
-        Slider(
+        val durationState = rememberSyncedSliderState(
             value = durationMs.toFloat(),
-            onValueChange = { durationMs = it.roundToInt() },
-            valueRange = 100f..1000f,
             steps = 17, // 50ms increments from 100 to 1000
+            trackRange = 100f..1000f,
+        )
+        Slider(
+            state = durationState,
+            onValueChange = {
+                durationState.value = it
+                durationMs = it.roundToInt()
+            },
             intent = SliderIntent.Support,
             modifier = Modifier.fillMaxWidth(),
         )

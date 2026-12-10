@@ -33,7 +33,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,9 +81,7 @@ internal val BottomSheetExamples: ImmutableList<Example> = persistentListOf(
         description = "BottomSheet List Content",
         sourceUrl = BottomSheetExampleSourceUrl,
     ) {
-        val bottomSheetState = rememberModalBottomSheetState(
-            skipPartiallyExpanded = false,
-        )
+        val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         VerticalSpacer(24.dp)
         ConfiguredBottomSheet(
             bottomSheetContentExample = BottomSheetContentExamples.List,
@@ -96,9 +95,7 @@ internal val BottomSheetExamples: ImmutableList<Example> = persistentListOf(
         description = "BottomSheet List Content, no drag handle",
         sourceUrl = BottomSheetExampleSourceUrl,
     ) {
-        val bottomSheetState = rememberModalBottomSheetState(
-            skipPartiallyExpanded = false,
-        )
+        val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         VerticalSpacer(24.dp)
         ConfiguredBottomSheet(
             bottomSheetContentExample = BottomSheetContentExamples.List,
@@ -112,8 +109,9 @@ internal val BottomSheetExamples: ImmutableList<Example> = persistentListOf(
         description = "BottomSheet List Content fully expanded",
         sourceUrl = BottomSheetExampleSourceUrl,
     ) {
-        val bottomSheetState = rememberModalBottomSheetState(
-            skipPartiallyExpanded = true,
+        val bottomSheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
         VerticalSpacer(24.dp)
         ConfiguredBottomSheet(
@@ -128,9 +126,7 @@ internal val BottomSheetExamples: ImmutableList<Example> = persistentListOf(
         description = "BottomSheet Text Content",
         sourceUrl = BottomSheetExampleSourceUrl,
     ) {
-        val bottomSheetState = rememberModalBottomSheetState(
-            skipPartiallyExpanded = false,
-        )
+        val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         VerticalSpacer(24.dp)
         ConfiguredBottomSheet(
             bottomSheetContentExample = BottomSheetContentExamples.Text,
@@ -144,9 +140,7 @@ internal val BottomSheetExamples: ImmutableList<Example> = persistentListOf(
         description = "BottomSheet Image Content",
         sourceUrl = BottomSheetExampleSourceUrl,
     ) {
-        val bottomSheetState = rememberModalBottomSheetState(
-            skipPartiallyExpanded = false,
-        )
+        val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
         VerticalSpacer(24.dp)
         ConfiguredBottomSheet(
             bottomSheetContentExample = BottomSheetContentExamples.Image,

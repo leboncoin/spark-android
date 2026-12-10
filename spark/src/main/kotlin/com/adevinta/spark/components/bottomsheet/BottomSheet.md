@@ -13,7 +13,7 @@ fun BottomSheet(
     modifier: Modifier = Modifier,
     showHandle: Boolean = true,
     contentTopPadding: Dp, ,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     content = {
         Text(
             text = "BottomSheet Content",
@@ -36,7 +36,7 @@ fun BottomSheet(
     modifier: Modifier = Modifier,
     showHandle: Boolean = true,
     contentTopPadding = 0.dp,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     content = {
         Box(
             contentAlignment = Alignment.TopCenter,

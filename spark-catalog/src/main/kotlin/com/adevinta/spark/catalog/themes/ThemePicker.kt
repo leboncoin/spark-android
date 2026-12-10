@@ -67,6 +67,7 @@ import com.adevinta.spark.catalog.ui.ButtonGroup
 import com.adevinta.spark.catalog.ui.DropdownEnum
 import com.adevinta.spark.catalog.ui.shaders.colorblindness.ColorBlindSetting
 import com.adevinta.spark.catalog.util.PreviewTheme
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.divider.HorizontalDivider
 import com.adevinta.spark.components.icons.Icon
 import com.adevinta.spark.components.slider.Slider
@@ -265,13 +266,11 @@ internal fun ThemePicker(
                         style = SparkTheme.typography.body2.highlight,
                     )
 
-                    androidx.compose.material3.Slider(
+                    Slider(
                         modifier = Modifier
                             .fillMaxWidth()
                             .systemGestureExclusion(),
-                        value = contrastLevel - 1f,
-                        valueRange = 0f..1f,
-                        steps = 9,
+                        state = rememberSyncedSliderState(value = contrastLevel - 1f, steps = 9),
                         onValueChange = { },
                     )
                     HelperText(text = stringResource(id = R.string.spark_catalog_theme_picker_contrast_helper))
@@ -436,13 +435,19 @@ private fun FontScaleItem(
         modifier = modifier,
         verticalArrangement = spacedBy(SliderLabelSpacing),
     ) {
-        Slider(
-            enabled = enabled,
+        val fontScaleState = rememberSyncedSliderState(
             value = fontScale,
             steps = 10,
-            onValueChange = onValueChange,
+            trackRange = fontScaleMin..fontScaleMax,
+        )
+        Slider(
+            enabled = enabled,
+            state = fontScaleState,
+            onValueChange = {
+                fontScaleState.value = it
+                onValueChange(it)
+            },
             onValueChangeFinished = onValueChangeFinished,
-            valueRange = fontScaleMin..fontScaleMax,
         )
         Text(
             text = stringResource(id = R.string.spark_catalog_scale, fontScale),
