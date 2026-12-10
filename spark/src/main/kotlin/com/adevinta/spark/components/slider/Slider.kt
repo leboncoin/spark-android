@@ -40,14 +40,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -74,17 +73,15 @@ import androidx.compose.material3.Slider as MaterialSlider
 @InternalSparkApi
 @Composable
 internal fun SparkSlider(
-    value: Float,
+    state: SliderState,
     intent: SliderIntent,
-    steps: Int,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     rounded: Boolean = false,
-    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     onValueChangeFinished: (() -> Unit)? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    handle: @Composable (SliderState) -> Unit = remember(interactionSource, enabled, rounded, intent, steps) {
+    handle: @Composable (SliderState) -> Unit = remember(interactionSource, enabled, rounded, intent) {
         {
             Handle(
                 interactionSource = interactionSource,
@@ -93,7 +90,7 @@ internal fun SparkSlider(
             )
         }
     },
-    track: @Composable (SliderState) -> Unit = remember(interactionSource, enabled, rounded, intent, steps) {
+    track: @Composable (SliderState) -> Unit = remember(interactionSource, enabled, rounded, intent) {
         {
             Track(
                 intent = intent,
@@ -106,12 +103,10 @@ internal fun SparkSlider(
 
 ) {
     MaterialSlider(
-        value = value,
+        state = state,
         onValueChange = onValueChange,
         modifier = modifier.sparkUsageOverlay(),
         enabled = enabled,
-        valueRange = valueRange,
-        steps = steps,
         onValueChangeFinished = onValueChangeFinished,
         interactionSource = interactionSource,
         thumb = handle,
@@ -280,7 +275,7 @@ internal fun Track(
         drawTrack(
             tickFractions,
             0f,
-            getCoercedValueAsFraction(sliderState.valueRange, sliderState.value),
+            getCoercedValueAsFraction(sliderState.trackRange, sliderState.value),
             trackColor,
             indicatorColor,
             Color.Transparent,
@@ -370,8 +365,8 @@ internal fun Track(
     ) {
         drawTrack(
             tickFractions,
-            getCoercedActiveRangeStartAsFraction(rangeSliderState.valueRange, rangeSliderState.activeRangeStart),
-            getCoercedActiveRangeEndAsFraction(rangeSliderState.valueRange, rangeSliderState.activeRangeEnd),
+            getCoercedActiveRangeStartAsFraction(rangeSliderState.trackRange, rangeSliderState.startValue),
+            getCoercedActiveRangeEndAsFraction(rangeSliderState.trackRange, rangeSliderState.endValue),
             trackColor,
             indicatorColor,
             Color.Transparent,
@@ -387,17 +382,15 @@ internal fun Track(
  * Sliders reflect a range of values along a bar, from which users may select a single value.
  * They are ideal for adjusting settings such as volume, brightness, or applying image filters.
  *
- * @param value current value of the slider. If outside of valueRange provided,
- * value will be coerced to this range.
- * @param onValueChange callback in which value should be updated
+ * @param state [SliderState] which contains the slider's current value, its steps and its track range.
+ * See [rememberSliderState].
+ * @param onValueChange callback in which the value should be updated in [state] (e.g. `state.value = it`)
  * @param modifier the Modifier to be applied to this slider
- * @param valueRange range of values that this slider can take. The passed value will be coerced to this range.
  * @param onValueChangeFinished called when value change has ended. This should not be used to update the slider value
  * (use onValueChange instead), but rather to know when the user has completed selecting a new value by ending a drag or a click.
  * @param enabled controls the enabled state of this slider. When false, this component will not respond to user input,
  * and it will appear visually disabled and disabled to accessibility services.
- * @param steps if greater than 0, specifies the amount of discrete allowable values, evenly distributed across the whole value range.
- * If 0, the slider will behave continuously and allow any value from the range specified. Must not be negative.
+ * @param rounded whether the track ends are rounded.
  * @param intent The intent color for the Slider.
  * @param interactionSource the MutableInteractionSource representing the stream of Interactions for this slider.
  * You can create and pass in your own remembered instance to observe Interactions
@@ -408,27 +401,23 @@ internal fun Track(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun Slider(
-    value: Float,
+    state: SliderState,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
-    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     onValueChangeFinished: (() -> Unit)? = null,
     enabled: Boolean = true,
     rounded: Boolean = false,
-    steps: Int = 0,
     intent: SliderIntent = SliderIntent.Support,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
     SparkSlider(
-        value = value,
+        state = state,
         onValueChange = onValueChange,
         modifier = modifier,
         intent = intent,
         enabled = enabled,
         rounded = rounded,
-        valueRange = valueRange,
         onValueChangeFinished = onValueChangeFinished,
-        steps = steps,
         interactionSource = interactionSource,
     )
 }
@@ -439,19 +428,17 @@ public fun Slider(
 )
 @Composable
 private fun SliderPreview() {
-    var progress by remember { mutableFloatStateOf(0.75f) }
+    val state = rememberSliderState(value = 0.75f, steps = 4)
 
     PreviewTheme {
         Slider(
-            value = progress,
+            state = state,
             intent = SliderIntent.Error,
-            onValueChange = { progress = it },
+            onValueChange = { state.value = it },
             enabled = true,
-            valueRange = 0f..1f,
-            steps = 4,
         )
         Slider(
-            value = 0.5f,
+            state = rememberSliderState(value = 0.5f),
             intent = SliderIntent.Success,
             onValueChange = {},
             enabled = false,

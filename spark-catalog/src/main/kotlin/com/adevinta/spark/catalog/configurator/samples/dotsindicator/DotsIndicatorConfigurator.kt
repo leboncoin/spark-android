@@ -39,6 +39,7 @@ import com.adevinta.spark.catalog.model.Configurator
 import com.adevinta.spark.catalog.ui.ButtonGroup
 import com.adevinta.spark.catalog.util.ConfiguratorSourceUrl
 import com.adevinta.spark.catalog.util.PreviewTheme
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.dotsindicator.DotsIndicator
 import com.adevinta.spark.components.dotsindicator.DotsIndicatorDefaults
 import com.adevinta.spark.components.slider.Slider
@@ -118,25 +119,35 @@ private fun ColumnScope.DotsIndicatorSample() {
     VerticalSpacer(16.dp)
 
     Text(text = "Page count: $pageCount")
-    Slider(
+    val pageCountState = rememberSyncedSliderState(
         value = pageCount.toFloat(),
+        steps = MaxPageCount - MinPageCount - 1,
+        trackRange = MinPageCount.toFloat()..MaxPageCount.toFloat(),
+    )
+    Slider(
+        state = pageCountState,
         intent = SliderIntent.Support,
         onValueChange = {
+            pageCountState.value = it
             pageCount = it.roundToInt()
             selectedPage = selectedPage.coerceAtMost(pageCount - 1)
         },
-        valueRange = MinPageCount.toFloat()..MaxPageCount.toFloat(),
-        steps = MaxPageCount - MinPageCount - 1,
     )
 
     Text(text = "Selected page: ${selectedPage + 1}")
-    Slider(
+    val selectedPageState = rememberSyncedSliderState(
         value = selectedPage.toFloat(),
-        intent = SliderIntent.Support,
-        onValueChange = { selectedPage = it.roundToInt() },
-        enabled = pageCount > 1,
-        valueRange = 0f..(pageCount - 1).coerceAtLeast(1).toFloat(),
         steps = (pageCount - 2).coerceAtLeast(0),
+        trackRange = 0f..(pageCount - 1).coerceAtLeast(1).toFloat(),
+    )
+    Slider(
+        state = selectedPageState,
+        intent = SliderIntent.Support,
+        onValueChange = {
+            selectedPageState.value = it
+            selectedPage = it.roundToInt()
+        },
+        enabled = pageCount > 1,
     )
 
     ButtonGroup(

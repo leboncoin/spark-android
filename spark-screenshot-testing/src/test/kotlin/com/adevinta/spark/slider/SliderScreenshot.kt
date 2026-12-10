@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowColumn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.rememberRangeSliderState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -129,36 +131,32 @@ internal class SliderScreenshot {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Slider(
-                value = 0.25f,
+                state = rememberSliderState(value = 0.25f),
                 intent = intent,
                 onValueChange = { },
                 enabled = enabled,
                 rounded = rounded,
-                valueRange = 0f..1f,
             )
             Slider(
-                value = 0.5f,
+                state = rememberSliderState(value = 0.5f),
                 intent = intent,
                 onValueChange = { },
                 enabled = enabled,
                 rounded = rounded,
-                valueRange = 0f..1f,
             )
             Slider(
-                value = 0.75f,
+                state = rememberSliderState(value = 0.75f),
                 intent = intent,
                 onValueChange = { },
                 enabled = enabled,
                 rounded = rounded,
-                valueRange = 0f..1f,
             )
             Slider(
-                value = 1f,
+                state = rememberSliderState(value = 1f),
                 intent = intent,
                 onValueChange = { },
                 enabled = enabled,
                 rounded = rounded,
-                valueRange = 0f..1f,
             )
         }
     }
@@ -174,21 +172,21 @@ internal class SliderScreenshot {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             RangeSlider(
-                value = 0.3f..0.6f,
+                state = rememberRangeSliderState(startValue = 0.3f, endValue = 0.6f),
                 intent = intent,
                 onValueChange = { },
                 enabled = enabled,
                 rounded = rounded,
             )
             RangeSlider(
-                value = 0.2f..0.7f,
+                state = rememberRangeSliderState(startValue = 0.2f, endValue = 0.7f),
                 intent = intent,
                 onValueChange = { },
                 enabled = enabled,
                 rounded = rounded,
             )
             RangeSlider(
-                value = 0.1f..0.8f,
+                state = rememberRangeSliderState(startValue = 0.1f, endValue = 0.8f),
                 intent = intent,
                 onValueChange = { },
                 enabled = enabled,

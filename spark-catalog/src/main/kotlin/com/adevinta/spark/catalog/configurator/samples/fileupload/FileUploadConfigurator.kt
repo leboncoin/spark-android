@@ -52,6 +52,7 @@ import com.adevinta.spark.catalog.ui.DropdownEnum
 import com.adevinta.spark.catalog.ui.animations.AnimatedNullableVisibility
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SampleSourceUrl
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.card.Card
 import com.adevinta.spark.components.fileupload.FileExtensionStandard
 import com.adevinta.spark.components.fileupload.FileUpload
@@ -329,16 +330,20 @@ private fun ColumnScope.FileStateControls(
                         style = SparkTheme.typography.body2,
                         modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
                     )
-                    Slider(
+                    val progressState = rememberSyncedSliderState(
                         value = progressValue.toFloat(),
+                        trackRange = 0f..100f,
+                    )
+                    Slider(
+                        state = progressState,
                         onValueChange = { newValue ->
+                            progressState.value = newValue
                             val intValue = newValue.toInt()
                             progressValue = intValue
                         },
                         onValueChangeFinished = {
                             onFileChange(file.copy(progress = { progressValue / 100f }))
                         },
-                        valueRange = 0f..100f,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

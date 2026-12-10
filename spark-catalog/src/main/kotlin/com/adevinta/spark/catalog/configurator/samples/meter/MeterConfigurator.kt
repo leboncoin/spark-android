@@ -43,6 +43,8 @@ import com.adevinta.spark.catalog.ui.ButtonGroup
 import com.adevinta.spark.catalog.ui.DropdownEnum
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SampleSourceUrl
+import com.adevinta.spark.catalog.util.rememberSyncedRangeSliderState
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.meter.Meter
 import com.adevinta.spark.components.meter.MeterIntent
 import com.adevinta.spark.components.meter.circular.CircleMeterSize
@@ -190,19 +192,29 @@ private fun ColumnScope.MeterSample() {
     VerticalSpacer(8.dp)
 
     Text(text = "Range: ${range.start.toInt()} - ${range.endInclusive.toInt()}")
+    val rangeState = rememberSyncedRangeSliderState(value = (range.start / 200f)..(range.endInclusive / 200f))
     MaterialRangeSlider(
-        value = (range.start / 200f)..(range.endInclusive / 200f),
-        onValueChange = { range = (it.start * 200f)..(it.endInclusive * 200f) },
+        state = rangeState,
+        onValueChange = {
+            rangeState.startValue = it.start
+            rangeState.endValue = it.endInclusive
+            range = (it.start * 200f)..(it.endInclusive * 200f)
+        },
         enabled = true,
-        steps = 0,
     )
 
     Text(text = "Value: $valueText ($normalizedPercent%)")
-    MaterialSlider(
+    val valueState = rememberSyncedSliderState(
         value = (value - range.start) / (range.endInclusive - range.start),
-        onValueChange = { value = range.start + it * (range.endInclusive - range.start) },
-        enabled = true,
         steps = ((range.endInclusive - range.start).toInt() - 1).coerceAtLeast(0),
+    )
+    MaterialSlider(
+        state = valueState,
+        onValueChange = {
+            valueState.value = it
+            value = range.start + it * (range.endInclusive - range.start)
+        },
+        enabled = true,
     )
 }
 

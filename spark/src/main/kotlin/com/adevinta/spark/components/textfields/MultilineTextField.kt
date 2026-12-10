@@ -109,6 +109,7 @@ import kotlinx.coroutines.flow.flowOf
  * ![Multiline Text Field showcase dark](https://leboncoin.github.io/spark-android/images/com.adevinta.spark.textfields_TextFieldDocumentationScreenshots_multilineTextFieldShowcase_dark.png)
  */
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun MultilineTextField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
@@ -228,6 +229,7 @@ public fun MultilineTextField(
  * @see SelectTextField
  */
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun MultilineTextField(
     value: String,
     onValueChange: (String) -> Unit,

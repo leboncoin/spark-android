@@ -43,6 +43,7 @@ import com.adevinta.spark.catalog.model.Configurator
 import com.adevinta.spark.catalog.ui.ButtonGroup
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SampleSourceUrl
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.rating.RatingDefault
 import com.adevinta.spark.components.rating.RatingDisplay
 import com.adevinta.spark.components.rating.RatingInput
@@ -97,15 +98,17 @@ private fun ColumnScope.RatingSample() {
             modifier = Modifier.padding(bottom = 8.dp),
             style = SparkTheme.typography.body2.highlight,
         )
+        val ratingState = rememberSyncedSliderState(value = value, steps = 9, trackRange = 0.5f..5f)
         Slider(
             modifier = Modifier
                 .fillMaxWidth()
                 .safeGesturesPadding(),
-            value = value,
-            onValueChange = { value = it },
+            state = ratingState,
+            onValueChange = {
+                ratingState.value = it
+                value = it
+            },
             enabled = true,
-            steps = 9,
-            valueRange = 0.5f..5f,
         )
     }
 }

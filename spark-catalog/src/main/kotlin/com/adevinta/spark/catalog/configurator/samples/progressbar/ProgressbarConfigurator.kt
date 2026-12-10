@@ -40,6 +40,7 @@ import com.adevinta.spark.catalog.model.Configurator
 import com.adevinta.spark.catalog.ui.DropdownEnum
 import com.adevinta.spark.catalog.util.PreviewTheme
 import com.adevinta.spark.catalog.util.SampleSourceUrl
+import com.adevinta.spark.catalog.util.rememberSyncedSliderState
 import com.adevinta.spark.components.progressbar.Progressbar
 import com.adevinta.spark.components.progressbar.ProgressbarIndeterminate
 import com.adevinta.spark.components.progressbar.ProgressbarIntent
@@ -126,13 +127,14 @@ private fun ColumnScope.ProgressbarSample() {
         modifier = Modifier.fillMaxWidth(),
     )
 
+    val progressState = rememberSyncedSliderState(value = progress, steps = 7)
     Slider(
-        value = progress,
+        state = progressState,
         onValueChange = { value ->
+            progressState.value = value
             progress = value
         },
         enabled = true,
-        steps = 7,
     )
 }
 

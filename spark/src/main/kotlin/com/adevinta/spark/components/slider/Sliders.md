@@ -11,10 +11,11 @@ defined range.
 Provides the slider with a minimum and maximum value.
 
 ```kotlin
+val state = rememberSliderState(value = 0.5f)
 Slider(
-    value = 0.5f,
+    state = state,
     intent = SliderIntent.Success,
-    onValueChange = {},
+    onValueChange = { state.value = it },
 )
 ```
 
@@ -26,10 +27,14 @@ Slider(
 Provides the slider with a set of two values (range).
 
 ```kotlin
+val state = rememberRangeSliderState(startValue = 0.1f, endValue = 0.5f)
 RangeSlider(
-    value = 0.1f..0.5f,
+    state = state,
     intent = SliderIntent.Success,
-    onValueChange = {},
+    onValueChange = {
+        state.startValue = it.start
+        state.endValue = it.endInclusive
+    },
 )
 ```
 

@@ -155,6 +155,7 @@ import kotlinx.coroutines.launch
     ),
 )
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun SelectTextField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
@@ -271,6 +272,7 @@ public fun SelectTextField(
     ),
 )
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun SelectTextField(
     value: String,
     onValueChange: (String) -> Unit,
@@ -372,6 +374,7 @@ public fun SelectTextField(
 @OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalSparkApi
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun Dropdown(
     value: String,
     expanded: Boolean,
@@ -470,6 +473,7 @@ public fun Dropdown(
 @OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalSparkApi
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun SingleChoiceDropdown(
     value: String,
     expanded: Boolean,
@@ -564,6 +568,7 @@ public fun SingleChoiceDropdown(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @ExperimentalSparkApi
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun MultiChoiceDropdown(
     value: String,
     expanded: Boolean,
@@ -691,6 +696,7 @@ public fun MultiChoiceDropdown(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @ExperimentalSparkApi
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun MultiChoiceDropdown(
     value: String,
     expanded: Boolean,
@@ -771,6 +777,7 @@ public fun MultiChoiceDropdown(
  * @see MultilineTextField
  */
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun Dropdown(
     value: String,
     expanded: Boolean,

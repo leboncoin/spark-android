@@ -93,6 +93,7 @@ import com.adevinta.spark.tools.modifiers.sparkUsageOverlay
 // b/236761202
 @InternalSparkApi
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 internal fun SparkTextField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
@@ -199,6 +200,7 @@ internal fun SparkTextField(
 
 @InternalSparkApi
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 internal fun SparkTextField(
     value: String,
     onValueChange: (String) -> Unit,

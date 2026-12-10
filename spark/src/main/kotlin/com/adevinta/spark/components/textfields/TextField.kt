@@ -107,6 +107,7 @@ import kotlinx.coroutines.flow.flowOf
  * ![Text Field showcase dark](https://leboncoin.github.io/spark-android/images/com.adevinta.spark.textfields_TextFieldDocumentationScreenshots_textFieldShowcase_dark.png)
  */
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun TextField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
@@ -199,6 +200,7 @@ public fun TextField(
  * @see SelectTextField
  */
 @Composable
+@Suppress("DEPRECATION") // VisualTransformation is part of the public API, OutputTransformation would break it
 public fun TextField(
     value: String,
     onValueChange: (String) -> Unit,
