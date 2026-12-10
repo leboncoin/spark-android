@@ -96,7 +96,8 @@ import com.adevinta.spark.tokens.contentColorFor
  * @Composable
  * fun ScrollableScreenWithBottomBar() {
  *     // Create scroll behaviors for both bars if needed
- *     val topBarBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+ *     val listState = rememberLazyListState()
+ *     val topBarBehavior = TopAppBarDefaults.pinnedScrollBehavior(scrollableState = listState)
  *     val bottomBarBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
  *
  *     Scaffold(
@@ -130,6 +131,7 @@ import com.adevinta.spark.tokens.contentColorFor
  *         }
  *     ) { padding ->
  *         LazyColumn(
+ *             state = listState,
  *             modifier = Modifier
  *                 .fillMaxSize()
  *                 .padding(padding),

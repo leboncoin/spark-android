@@ -29,7 +29,8 @@ All four share the same parameters:
 Single-row bar with a start-aligned title. The bar hides entirely when the user scrolls down.
 
 ```kotlin
-val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+val listState = rememberLazyListState()
+val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(scrollableState = listState)
 
 Scaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -47,8 +48,12 @@ Scaffold(
             scrollBehavior = scrollBehavior,
         )
     },
-) { padding -> /* content */ }
+) { padding ->
+    LazyColumn(state = listState, contentPadding = padding) { /* items */ }
+}
 ```
+
+Pass the `ScrollableState` of your scrolling content (`LazyListState`, `ScrollState`, `LazyGridState`) to the scroll behaviour. The bar then knows when the content is at the start, also with a reversed layout or a list that starts scrolled.
 
 ### CenterAlignedTopAppBar
 

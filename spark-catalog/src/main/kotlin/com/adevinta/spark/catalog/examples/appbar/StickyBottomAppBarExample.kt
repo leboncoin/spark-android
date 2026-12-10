@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -70,7 +71,8 @@ import com.adevinta.spark.icons.PenOutline
 @Composable
 private fun StickyBottomAppBarExample() {
     PreviewTheme {
-        val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+        val listState = rememberLazyListState()
+        val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(scrollableState = listState)
         val bottomAppBarScrollBehavior = BottomAppBarSparkDefaults.bottomAppBarScrollBehavior()
 
         Scaffold(
@@ -109,6 +111,7 @@ private fun StickyBottomAppBarExample() {
             },
         ) { innerPadding ->
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
