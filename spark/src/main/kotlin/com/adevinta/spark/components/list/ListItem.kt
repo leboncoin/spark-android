@@ -70,16 +70,17 @@ internal fun SparkListItem(
  * supporting or overline content. Three-line list items have either both supporting and overline
  * content, or extended (two-line) supporting text.
  *
- * @param headlineContent the headline content of the list item
- * @param modifier [Modifier] to be applied to the list item
- * @param overlineContent the content displayed above the headline content
- * @param supportingContent the supporting content of the list item
- * @param leadingContent the leading content of the list item
- * @param trailingContent the trailing meta text, icon, switch or checkbox
- * @param colors [ListItemColors] that will be used to resolve the background and content color for
- * this list item in different states. See [ListItemDefaults.colors]
- * @param elevation the [ListItemElevation] used to resolve the shadow elevation of this list item.
- * See [ListItemDefaults.elevation]
+ * @param headlineContent the main content of this list item. Also known as the headline or label.
+ * @param modifier the [Modifier] to be applied to this list item.
+ * @param overlineContent the content displayed above the main content of the list item.
+ * @param supportingContent the content displayed below the main content of the list item.
+ * @param leadingContent the leading content of this list item, such as an icon or avatar.
+ * @param trailingContent the trailing content of this list item, such as a checkbox, switch, or
+ *   icon.
+ * @param colors the [ListItemColors] that will be used to resolve the colors used for this list
+ *   item in different states. See [ListItemDefaults.colors].
+ * @param elevation the [ListItemElevation] used to resolve the elevation for this list item in
+ *   different states. See [ListItemDefaults.elevation].
  */
 @ExperimentalSparkApi
 @Composable

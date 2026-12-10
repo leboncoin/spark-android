@@ -96,17 +96,17 @@ internal fun SparkRangeSlider(
  * Range Sliders expand upon Slider using the same concepts but allow the user to select 2 values.
  * The two values are still bounded by the value range but they also cannot cross each other.
  * Use continuous Range Sliders to allow users to make meaningful selections that don’t require a specific values:
- * @param state [RangeSliderState] which contains the current values of the RangeSlider, its steps and its track range.
- * See [rememberRangeSliderState].
- * @param onValueChange lambda in which values should be updated in [state]
- * (e.g. `state.startValue = it.start` and `state.endValue = it.endInclusive`)
+ * @param state [RangeSliderState] which contains the current values of the RangeSlider.
+ * @param onValueChange callback in which values should be updated from the [state] (e.g.
+ *   `state.startValue = it.start` and `state.endValue = it.endInclusive`)
  * @param modifier modifiers for the Range Slider layout
  * @param intent The intent color for the Slider.
  * @param enabled whether or not component is enabled and can we interacted with or not
  * @param rounded whether the track ends are rounded.
- * @param onValueChangeFinished lambda to be invoked when value change has ended.
- * This callback shouldn't be used to update the range slider values (use onValueChange for that),
- * but rather to know when the user has completed selecting a new value by ending a drag or a click.
+ * @param onValueChangeFinished called when value change has ended. This should not be used to
+ *   update the range slider value (use [onValueChange] instead), but rather to know when the user
+ *   has completed selecting a new value by ending a drag or a click. For keyboard movements, this
+ *   is called on every step.
  *
  * ![Range Slider](https://leboncoin.github.io/spark-android/images/com.adevinta.spark.slider_SliderDocumentationScreenshots_rangeSlider.png)
  */

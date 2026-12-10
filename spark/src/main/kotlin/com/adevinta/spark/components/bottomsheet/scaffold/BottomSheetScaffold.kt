@@ -63,13 +63,23 @@ import com.adevinta.spark.tools.modifiers.sparkUsageOverlay
  *  It provides a way to display a bottom sheet that can be swiped up and down.
  *  The scaffold can have a top bar, a screen content, a bottom sheet content, and a drag handle.
  *  The scaffold can also have a snackbar host.
- *  @param sheetContent The content of the bottom sheet.
- *  @param modifier The modifier to apply to this layout.
- *  @param scaffoldState The state of the scaffold.
- *  @param sheetSwipeEnabled Whether the sheet can be swiped.
- *  @param topBar The top bar composable.
- *  @param snackbarHost The snackbar host composable.
- *  @param content The content of the screen.
+ *
+ * @param sheetContent the content of the bottom sheet
+ * @param modifier the [Modifier] to be applied to the root of the scaffold
+ * @param sheetPeekHeight the height of the bottom sheet when it is collapsed
+ * @param scaffoldState the state of the bottom sheet scaffold
+ * @param sheetSwipeEnabled whether the sheet swiping is enabled and should react to the user's
+ *   input
+ * @param sheetDragHandle optional visual marker to pull the scaffold's bottom sheet
+ * @param topBar top app bar of the screen, typically a [com.adevinta.spark.components.appbar.TopAppBar]
+ * @param snackbarHost component to host [androidx.compose.material3.Snackbar]s that are pushed to be
+ *   shown via [androidx.compose.material3.SnackbarHostState.showSnackbar], typically a
+ *   [androidx.compose.material3.SnackbarHost]
+ * @param content content of the screen. The lambda receives a [PaddingValues] that should be
+ *   applied to the content root via [androidx.compose.foundation.layout.padding] and
+ *   [androidx.compose.foundation.layout.consumeWindowInsets] to properly offset top and bottom
+ *   bars. If using [androidx.compose.foundation.verticalScroll], apply this modifier to the child
+ *   of the scroll, and not on the scroll itself.
  *
  *  @sample com.adevinta.spark.samples.components.bottomsheet.BottomSheetScaffoldSample
  */

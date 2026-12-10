@@ -80,9 +80,11 @@ import kotlinx.coroutines.launch
  * app functionality when they appear, and remaining on screen until confirmed, dismissed, or a
  * required action has been taken.
  *
- * @param onDismissRequest
+ * @param onDismissRequest Executes when the user clicks outside of the bottom sheet, after sheet
+ *   animates to [androidx.compose.material3.SheetValue.Hidden].
  * @param modifier Optional [Modifier] for the bottom sheet.
- * @param sheetState the state of the bottom sheet.
+ * @param sheetState The state of the bottom sheet.
+ * @param dragHandle Optional visual marker to swipe the bottom sheet.
  * @param content The content to be displayed inside the bottom sheet.
  *
  * ![BottomSheet](https://leboncoin.github.io/spark-android/images/com.adevinta.spark.bottomsheet_BottomSheetDocumentationScreenshots_bottomSheetBody.png)

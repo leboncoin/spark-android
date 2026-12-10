@@ -382,19 +382,22 @@ internal fun Track(
  * Sliders reflect a range of values along a bar, from which users may select a single value.
  * They are ideal for adjusting settings such as volume, brightness, or applying image filters.
  *
- * @param state [SliderState] which contains the slider's current value, its steps and its track range.
- * See [rememberSliderState].
- * @param onValueChange callback in which the value should be updated in [state] (e.g. `state.value = it`)
- * @param modifier the Modifier to be applied to this slider
- * @param onValueChangeFinished called when value change has ended. This should not be used to update the slider value
- * (use onValueChange instead), but rather to know when the user has completed selecting a new value by ending a drag or a click.
- * @param enabled controls the enabled state of this slider. When false, this component will not respond to user input,
- * and it will appear visually disabled and disabled to accessibility services.
+ * @param state [SliderState] which contains the slider's current value.
+ * @param onValueChange callback in which value should be updated from the [state] (e.g.
+ *   `state.value = it`)
+ * @param modifier the [Modifier] to be applied to this slider
+ * @param onValueChangeFinished called when value change has ended. This should not be used to
+ *   update the slider value (use [onValueChange] instead), but rather to know when the user has
+ *   completed selecting a new value by ending a drag or a click. For keyboard movements, this is
+ *   called on every step.
+ * @param enabled controls the enabled state of this slider. When `false`, this component will not
+ *   respond to user input, and it will appear visually disabled and disabled to accessibility
+ *   services.
  * @param rounded whether the track ends are rounded.
  * @param intent The intent color for the Slider.
- * @param interactionSource the MutableInteractionSource representing the stream of Interactions for this slider.
- * You can create and pass in your own remembered instance to observe Interactions
- * and customize the appearance / behavior of this slider in different states.
+ * @param interactionSource the [MutableInteractionSource] representing the stream of [Interaction]s
+ *   for this slider. You can create and pass in your own `remember`ed instance to observe
+ *   [Interaction]s and customize the appearance / behavior of this slider in different states.
  *
  * ![Slider](https://leboncoin.github.io/spark-android/images/com.adevinta.spark.slider_SliderDocumentationScreenshots_slider.png)
  */
