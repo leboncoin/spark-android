@@ -1,7 +1,7 @@
 [versions]
 agp = "9.5.3"
 compose-multiplatform = "1.12.2"
-androidx-activity = "1.13.0"
+androidx-activity = "1.13.1"
 androidx-appCompat = "1.8.0"
 androidx-benchmark = "1.5.0"
 androidx-tracing-perfetto = "1.0.1"
