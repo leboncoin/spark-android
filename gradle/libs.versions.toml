@@ -120,7 +120,7 @@ robolectric = "org.robolectric:robolectric:4.18.1"
 slack-lint-compose = "com.slack.lint.compose:compose-lint-checks:1.6.1"
 
 # https://github.com/google/TestParameterInjector
-testParameterInjector = "com.google.testparameterinjector:test-parameter-injector:1.25"
+testParameterInjector = "com.google.testparameterinjector:test-parameter-injector:1.26"
 
 unstyled-disclosure = "com.composables:composeunstyled-disclosure:2.10.2"
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
